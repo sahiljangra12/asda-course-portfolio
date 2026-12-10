@@ -79,12 +79,12 @@ section.block { padding: 48px 0 80px; }
 .module { margin-bottom: 64px; }
 .module > header { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; border-bottom: 1px solid var(--line-2); padding-bottom: 14px; }
 .module > header span { color: var(--soft); font-size: .8rem; letter-spacing: .16em; text-transform: uppercase; white-space: nowrap; }
-.lecture { display: grid; grid-template-columns: 72px minmax(0, 1.3fr) minmax(0, 1fr); gap: 24px; padding: 26px 0; border-bottom: 1px solid var(--line); align-items: start; }
-.lecture .num { font-size: 2.2rem; font-weight: 700; line-height: 1; color: var(--dim); }
-.lecture h4 { font-size: 1.05rem; letter-spacing: .04em; margin-bottom: 8px; line-height: 1.25; }
-.lecture p { font-size: 1rem; color: var(--soft); margin: 0; }
+.topic { display: grid; grid-template-columns: 72px minmax(0, 1.3fr) minmax(0, 1fr); gap: 24px; padding: 26px 0; border-bottom: 1px solid var(--line); align-items: start; }
+.topic .num { font-size: 2.2rem; font-weight: 700; line-height: 1; color: var(--dim); }
+.topic h4 { font-size: 1.05rem; letter-spacing: .04em; margin-bottom: 8px; line-height: 1.25; }
+.topic p { font-size: 1rem; color: var(--soft); margin: 0; }
 .formula { border: 1px solid var(--line); padding: 14px 16px; overflow-x: auto; font-size: .98rem; background: var(--panel); }
-.lecture .links, .chips { margin-top: 12px; display: flex; gap: 8px; flex-wrap: wrap; }
+.topic .links, .chips { margin-top: 12px; display: flex; gap: 8px; flex-wrap: wrap; }
 .chip { display: inline-block; font-size: .72rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; padding: 6px 12px; border: 1px solid var(--line-2); text-decoration: none; color: var(--text); }
 a.chip:hover { background: #fff; color: #000; border-color: #fff; }
 
@@ -185,7 +185,7 @@ table.data th { font-weight: 600; font-size: .72rem; letter-spacing: .1em; text-
   .band { grid-template-columns: 1fr; min-height: 0; } .band:nth-of-type(even) .copy { order: 0; }
   .credits, .report .body, .idea { grid-template-columns: 1fr; }
   .labs { grid-template-columns: 1fr; padding-top: 92px; } .labnav { position: static; max-height: none; } .labnav .list { display: none; } .labpick { display: block; }
-  .lecture { grid-template-columns: 48px 1fr; } .lecture .side { grid-column: 2; } .missions { grid-template-columns: 1fr; } .missions li { border-top: 1px solid var(--line); margin-top: -1px; }
+  .topic { grid-template-columns: 48px 1fr; } .topic .side { grid-column: 2; } .missions { grid-template-columns: 1fr; } .missions li { border-top: 1px solid var(--line); margin-top: -1px; }
 }
 @media (max-width: 680px) {
   body { font-size: 16px; } .top { padding: 14px 16px; } .brand { font-size: .9rem; letter-spacing: .22em; } .brand svg { display: none; } .top nav a { font-size: .72rem; letter-spacing: .08em; }

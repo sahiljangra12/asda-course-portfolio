@@ -6,7 +6,7 @@
 
   /* ---------- 1. Binomial ---------- */
   LABS.push({
-    id: "binomial", group: "Probability", title: "Binomial explorer", from: "Lectures 2 and 3",
+    id: "binomial", group: "Probability", title: "Binomial explorer", from: "Topics 2 and 3",
     intro: "Toss a coin N times with probability p of heads and count the heads. Move the sliders to see when the Gaussian approximation is good and when the Poisson limit takes over.",
     state: { N: 100, p: 0.5, overlay: "gauss" },
     controls: [
@@ -39,7 +39,7 @@
 
   /* ---------- 2. NHANES ---------- */
   LABS.push({
-    id: "nhanes", group: "Probability", title: "Random variables in CDC health data", from: "Lectures 2 to 4",
+    id: "nhanes", group: "Probability", title: "Random variables in CDC health data", from: "Topics 2 to 4",
     intro: "One sample space, many random variables. Each of 5,434 adults in the NHANES 2017–2018 teaching extract gives a discrete household size and a continuous height. Probabilities of events are just averages of indicators.",
     state: { k: 4, a: 165, b: 175 },
     controls: [
@@ -73,7 +73,7 @@
   };
   const popCache = {};
   LABS.push({
-    id: "clt", group: "Sampling", title: "Sampling distributions and the central limit theorem", from: "Lectures 4 and 5",
+    id: "clt", group: "Sampling", title: "Sampling distributions and the central limit theorem", from: "Topics 4 and 5",
     intro: "Pick a population that is nothing like a bell curve, draw 2,000 samples of size n, and plot the 2,000 sample means. The lower chart follows one running mean as it settles: the law of large numbers.",
     state: { pop: "mix", n: 30, seed: 1 },
     controls: [
@@ -101,8 +101,8 @@
 
   /* ---------- 4. Hypothesis test ---------- */
   LABS.push({
-    id: "test", group: "Inference", title: "Is the coin biased? Tests and confidence intervals", from: "Lectures 6 to 8",
-    intro: "A z-test for a proportion, the lecture's coin example. Choose the data and the null value; the chart shows the null distribution of p̂, the rejection region and where the observation fell.",
+    id: "test", group: "Inference", title: "Is the coin biased? Tests and confidence intervals", from: "Topics 6 to 8",
+    intro: "A z-test for a proportion, the topic's coin example. Choose the data and the null value; the chart shows the null distribution of p̂, the rejection region and where the observation fell.",
     state: { n: 100, ph: 0.6, p0: 0.5, alt: "two", alpha: "0.05", seed: 1 },
     controls: [
       { type: "range", key: "n", label: "Tosses n", min: 10, max: 1000, step: 10 },
@@ -134,7 +134,7 @@
 
   /* ---------- 5. Horse kicks: Poisson + likelihood ---------- */
   LABS.push({
-    id: "horse", group: "Estimation", title: "Horse kicks: fitting a Poisson by maximum likelihood", from: "Lectures 3, 8, 9 and 10",
+    id: "horse", group: "Estimation", title: "Horse kicks: fitting a Poisson by maximum likelihood", from: "Topics 3, 8, 9 and 10",
     intro: "280 corps-years of Prussian cavalry records, each counting deaths from horse kicks. Slide λ and watch the log-likelihood; the peak sits exactly at the sample mean, which is also the method-of-moments answer.",
     state: { lam: 0.7 },
     controls: [{ type: "range", key: "lam", label: "Candidate rate λ", min: 0.2, max: 1.6, step: 0.01, fmt: v => f(v, 2) }],
@@ -154,7 +154,7 @@
 
   /* ---------- 6. Bootstrap ---------- */
   LABS.push({
-    id: "bootstrap", group: "Estimation", title: "Bootstrap against the formula", from: "Lecture 9",
+    id: "bootstrap", group: "Estimation", title: "Bootstrap against the formula", from: "Topic 9",
     intro: "When a standard error has a formula, the bootstrap should reproduce it. When it has none (try the median), the bootstrap still answers. Data: Michelson's 100 speed-of-light runs from 1879, or the horse-kick counts.",
     state: { data: "mich", stat: "mean", method: "param", B: 5000, seed: 1 },
     controls: [
@@ -185,8 +185,8 @@
 
   /* ---------- 7. Bayes ---------- */
   LABS.push({
-    id: "bayes", group: "Estimation", title: "Bayesian coin: prior × likelihood → posterior", from: "Lectures 10 and 11",
-    intro: "A Beta prior on the probability of heads, updated by observed flips. The second chart replays the lecture's sequential test between a fair coin and a 70% coin as the flips arrive one at a time.",
+    id: "bayes", group: "Estimation", title: "Bayesian coin: prior × likelihood → posterior", from: "Topics 10 and 11",
+    intro: "A Beta prior on the probability of heads, updated by observed flips. The second chart replays the topic's sequential test between a fair coin and a 70% coin as the flips arrive one at a time.",
     state: { a: 2, b: 6, h: 7, t: 3, truth: 0.5, seed: 1 },
     controls: [
       { type: "range", key: "a", label: "Prior α", min: 0.5, max: 30, step: 0.5, fmt: v => f(v, 1) },
@@ -218,7 +218,7 @@
 
   /* ---------- 8. 2D Gaussian ---------- */
   LABS.push({
-    id: "gauss2d", group: "Estimation", title: "Shape of a two-dimensional Gaussian", from: "Lectures 11 and 12",
+    id: "gauss2d", group: "Estimation", title: "Shape of a two-dimensional Gaussian", from: "Topics 11 and 12",
     intro: "A covariance matrix is a shape. The sliders set the two standard deviations and the correlation; the ellipses are the 1σ and 2σ contours and the lines are the eigenvectors, scaled by the square roots of the eigenvalues.",
     state: { s1: 1.5, s2: 1, rho: 0.6, seed: 1 },
     controls: [
@@ -244,7 +244,7 @@
   /* ---------- 9. Penguins ---------- */
   const PX = { flipper: ["Flipper length (mm)", "g per mm"], bill_length: ["Bill length (mm)", "g per mm"], bill_depth: ["Bill depth (mm)", "g per mm"] }, SPC = { Adelie: C.blue, Gentoo: C.orange, Chinstrap: C.aqua };
   LABS.push({
-    id: "penguins", group: "Regression", title: "Simple regression on Palmer penguins", from: "Lectures 12 and 13",
+    id: "penguins", group: "Regression", title: "Simple regression on Palmer penguins", from: "Topics 12 and 13",
     intro: "Predict a penguin's body mass from one measurement. Least squares gives the line; the residual plot shows what the line misses. Choose bill depth and fit by species to meet Simpson's paradox.",
     state: { x: "flipper", by: "pooled" },
     controls: [
@@ -274,7 +274,7 @@
   const folds = (() => { const n = D.diabetes.y.length, r = S.rng(2026), idx = [...Array(n).keys()]; for (let i = n - 1; i > 0; i--) { const j = r.int(i + 1); [idx[i], idx[j]] = [idx[j], idx[i]]; } return idx.map((_, i) => i % 5).reduce((a, fo, i) => (a[idx[i]] = fo, a), new Array(n)); })();
   function cvRmse(X, y, lam, fold, K = 5) { let sse = 0; for (let k = 0; k < K; k++) { const tr = [], te = []; fold.forEach((fo, i) => (fo === k ? te : tr).push(i)); const m = S.ols(tr.map(i => X[i]), tr.map(i => y[i]), lam); for (const i of te) { const p = X[i].reduce((a, v, j) => a + v * m.beta[j], 0); sse += (y[i] - p) ** 2; } } return Math.sqrt(sse / y.length); }
   LABS.push({
-    id: "diabetes", group: "Regression", title: "Multiple regression and ridge on clinical data", from: "Lectures 12, 13, 14 and 16",
+    id: "diabetes", group: "Regression", title: "Multiple regression and ridge on clinical data", from: "Topics 12, 13, 14 and 16",
     intro: "442 patients, ten baseline measurements, one target: disease progression a year later. Choose the predictors, read each coefficient with its 95% interval, then turn up the ridge penalty and watch the unstable ones shrink.",
     state: { cols: [...DC], loglam: -4.2 },
     controls: [
@@ -303,7 +303,7 @@
 
   /* ---------- 11. Polynomial complexity + CV ---------- */
   LABS.push({
-    id: "polycv", group: "Model selection", title: "Bias, variance and cross-validation", from: "Lectures 14 and 15",
+    id: "polycv", group: "Model selection", title: "Bias, variance and cross-validation", from: "Topics 14 and 15",
     intro: "Noisy points around a sine curve, fitted with a polynomial of your chosen degree. Too rigid and the fit misses the shape; too flexible and it chases the noise. Training error cannot tell the difference. Cross-validation can.",
     state: { deg: 3, n: 40, noise: 0.3, seed: 1 },
     controls: [
@@ -331,7 +331,7 @@
 
   /* ---------- Earthquakes (USGS catalogue snapshot) ---------- */
   LABS.push({
-    id: "quakes", group: "Probability", title: "Are large earthquakes Poisson?", from: "Lecture 3",
+    id: "quakes", group: "Probability", title: "Are large earthquakes Poisson?", from: "Topic 3",
     intro: "Every large earthquake in the US Geological Survey catalogue from 1900 to 2025, counted per calendar month. If big earthquakes arrived independently at a steady rate, these 1,512 monthly counts would follow a Poisson distribution.",
     state: { mag: "6.85" },
     controls: [{ type: "select", key: "mag", label: "Minimum magnitude", options: [["6.85", "6.85 and above"], ["7.0", "7.0 and above"], ["7.5", "7.5 and above"]] }],
@@ -352,7 +352,7 @@
 
   /* ---------- S&P 500: Gaussian MLE ---------- */
   LABS.push({
-    id: "sp500", group: "Estimation", title: "Market returns: the best Gaussian is still a Gaussian", from: "Lecture 9",
+    id: "sp500", group: "Estimation", title: "Market returns: the best Gaussian is still a Gaussian", from: "Topic 9",
     intro: "Daily closing values of the S&P 500 from January 2024 to October 2026, from the Federal Reserve's FRED database. Turn prices into log-returns, fit a Gaussian by maximum likelihood, then ask the question the fit cannot answer for itself.",
     state: { period: "all" },
     controls: [{ type: "select", key: "period", label: "Period", options: [["all", "All data, 2024 to 2026"], ["2024", "2024"], ["2025", "2025"], ["2026", "2026 to 5 October"]] }],
@@ -373,15 +373,15 @@
   });
 
 
-  /* ---------- Lecture 17: regularisation as model selection ---------- */
+  /* ---------- Topic 17: regularisation as model selection ---------- */
   const heat = p => { const a = [57, 135, 229], b = [217, 89, 38], t = Math.max(0, Math.min(1, p)); return `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(",")})`; };
   const LZ = (() => { const X = D.diabetes.X, sc = ML.scaler(X, S.range(0, X.length - 1)); return X.map(sc.apply); })(), LY = D.diabetes.y;
-  const NL2 = 2 * LY.length, toInt = (kind, lam) => kind === "lasso" ? lam / NL2 : lam;   /* lecture scale RSS + λ‖β‖₁ ↔ coordinate-descent scale (1/2n)RSS + λ‖β‖₁ */
+  const NL2 = 2 * LY.length, toInt = (kind, lam) => kind === "lasso" ? lam / NL2 : lam;   /* topic scale RSS + λ‖β‖₁ ↔ coordinate-descent scale (1/2n)RSS + λ‖β‖₁ */
   const LGRID = { lasso: S.linspace(1.4, 4.6, 33), ridge: S.linspace(-1, 4, 33) }, LPATH = {};
   const lpath = kind => LPATH[kind] || (LPATH[kind] = (() => { let warm = null; return LGRID[kind].map(e => { const m = kind === "lasso" ? ML.lasso(LZ, LY, toInt(kind, 10 ** e), warm) : ML.ridge(LZ, LY, 10 ** e); warm = m.beta; return { e, beta: m.beta }; }); })());
   const LCV = {}; const lcv = kind => LCV[kind] || (LCV[kind] = ML.cvPath(D.diabetes.X, LY, kind, LGRID[kind].map(e => toInt(kind, 10 ** e)), 5, 2026).map((d, i) => ({ ...d, lam: 10 ** LGRID[kind][i] })));
   LABS.push({
-    id: "lasso", group: "Model selection", title: "Ridge or lasso? Paths, sparsity and the diamond", from: "Lectures 16 and 17",
+    id: "lasso", group: "Model selection", title: "Ridge or lasso? Paths, sparsity and the diamond", from: "Topics 16 and 17",
     intro: "The same 442 diabetes patients and ten standardised predictors, fitted along a whole path of penalties. Ridge shrinks every coefficient smoothly; the lasso sets them to exactly zero one by one. The right-hand picture shows why, with two predictors.",
     state: { kind: "lasso", e: 3.2 },
     controls: [
@@ -415,12 +415,12 @@
     }
   });
 
-  /* ---------- Lecture 18: logistic regression and one hidden layer ---------- */
+  /* ---------- Topic 18: logistic regression and one hidden layer ---------- */
   const blobs = (() => { const r = S.rng(7), X = [], y = []; for (let i = 0; i < 220; i++) { const c = i % 2; X.push(c ? [r.normal(1.2, 1), r.normal(1.4, 1)] : [r.normal(-0.8, 1), r.normal(-1, 1)]); y.push(c); } return { X, y }; })();
   const xorD = (() => { const r = S.rng(4), X = [], y = []; [[0, 0, 0], [0, 1, 1], [1, 0, 1], [1, 1, 0]].forEach(([a, b, l]) => { for (let i = 0; i < 60; i++) { X.push([a + r.normal(0, 0.13), b + r.normal(0, 0.13)]); y.push(l); } }); return { X, y }; })();
   const NETS = {}; const net = (m, seed) => NETS[m + "-" + seed] || (NETS[m + "-" + seed] = ML.mlp(xorD.X, xorD.y, m, seed, 2500, 0.6));
   LABS.push({
-    id: "logistic", group: "Model selection", title: "Logistic regression and why XOR needs a hidden layer", from: "Lecture 18",
+    id: "logistic", group: "Model selection", title: "Logistic regression and why XOR needs a hidden layer", from: "Topic 18",
     intro: "A binary outcome changes the model: Bernoulli instead of Gaussian, cross-entropy instead of squared error, and a sigmoid that turns a linear score into a probability. Move the threshold, then switch to XOR and add hidden neurons.",
     state: { data: "blobs", c: 0.5, m: 0, seed: 1 },
     controls: [

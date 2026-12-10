@@ -10,7 +10,7 @@ Each of \NImg{} handwritten digits is an $8\times8$ grid of ink counts, a point 
 \end{abstract}
 
 \section{Research question}
-Reading digits (postcodes, cheques) was one of the first practical uses of statistical classification. Lecture 18 shows that logistic regression is a single neuron whose decision boundary is a hyperplane. We ask:
+Reading digits (postcodes, cheques) was one of the first practical uses of statistical classification. Topic 18 shows that logistic regression is a single neuron whose decision boundary is a hyperplane. We ask:
 \begin{enumerate}
 \item[\textbf{Q1}] How different are the average images of the ten digits?
 \item[\textbf{Q2}] For each pair of digits, how accurately can one logistic unit with a linear boundary separate them on images it has not seen, and which pairs are hardest?
@@ -42,7 +42,7 @@ so the predicted label switches where $\beta_0+\mathbf x^T\bm\beta=0$: a hyperpl
 \paragraph{Q3.} Cross-validation most often picks the smallest penalty tried ($\lambda=\LamCommon$), because the classes are nearly separable and little shrinkage is needed for accuracy; but with an essentially zero penalty the weight vector is a median \WRatio{} times longer: with separable classes the likelihood keeps rising as the weights grow, so the unpenalised fit is unstable and depends on when the algorithm stops. Ten one-versus-rest units classify all ten digits with \OVRAcc\% test accuracy.
 
 \section{Interpretation and limitations}
-For these small, centred, normalised images, digits are almost linearly separable two at a time: one neuron is enough for most pairs, and hidden layers (Lecture 18) are needed only for the last few percent. \emph{Uncertainty:} each pair is tested on only about 90 images, so one error moves accuracy by about one point; differences between near-perfect pairs are not meaningful. \emph{Validation:} the test set was set aside before any fitting and $\lambda$ was chosen inside the training set. \emph{Limits:} the images come from a limited set of writers and are heavily down-sampled; a linear rule would degrade on shifted, rotated or differently scaled digits, which a hyperplane in pixel space cannot accommodate; and one-versus-rest scores are not calibrated probabilities.
+For these small, centred, normalised images, digits are almost linearly separable two at a time: one neuron is enough for most pairs, and hidden layers (Topic 18) are needed only for the last few percent. \emph{Uncertainty:} each pair is tested on only about 90 images, so one error moves accuracy by about one point; differences between near-perfect pairs are not meaningful. \emph{Validation:} the test set was set aside before any fitting and $\lambda$ was chosen inside the training set. \emph{Limits:} the images come from a limited set of writers and are heavily down-sampled; a linear rule would degrade on shifted, rotated or differently scaled digits, which a hyperplane in pixel space cannot accommodate; and one-versus-rest scores are not calibrated probabilities.
 
 \reprobox{p08}
 \begin{thebibliography}{9}

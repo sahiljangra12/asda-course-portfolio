@@ -1,13 +1,13 @@
-/* Lectures 14 to 18 in code: standardisation, K-fold splits, ridge, lasso by coordinate descent,
+/* Topics 14 to 18 in code: standardisation, K-fold splits, ridge, lasso by coordinate descent,
    logistic regression by Newton's method (IRLS) and a one-hidden-layer network for XOR.
    Objectives follow the scikit-learn conventions used in the course notebooks:
      ridge  min ||y - b0 - Xb||^2 + lam ||b||_2^2
      lasso  min (1/2n) ||y - b0 - Xb||^2 + lam ||b||_1
-   The intercept is never penalised; predictors are standardised with the population SD (Lecture 17). */
+   The intercept is never penalised; predictors are standardised with the population SD (Topic 17). */
 (function () {
   const ML = {};
 
-  /* Column means and SDs (divide by n, as in Lecture 17) from the rows in idx. */
+  /* Column means and SDs (divide by n, as in Topic 17) from the rows in idx. */
   ML.scaler = (X, idx) => { const p = X[0].length, n = idx.length, mu = new Array(p).fill(0), sd = new Array(p).fill(0);
     for (const i of idx) for (let j = 0; j < p; j++) mu[j] += X[i][j] / n;
     for (const i of idx) for (let j = 0; j < p; j++) sd[j] += (X[i][j] - mu[j]) ** 2 / n;

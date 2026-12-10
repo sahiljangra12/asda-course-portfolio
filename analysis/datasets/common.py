@@ -19,7 +19,7 @@ def fig_path(key, name):
 
 
 def penalized_path(Z, y, kind, lams):
-    """Coefficient path for ridge or lasso on standardised Z (lecture objective: RSS + lam * penalty)."""
+    """Coefficient path for ridge or lasso on standardised Z (course objective: RSS + lam * penalty)."""
     out, warm = [], None
     for lam in lams:
         if kind == "ridge":
