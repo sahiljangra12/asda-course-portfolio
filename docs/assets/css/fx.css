@@ -251,3 +251,16 @@ main.pg { animation: pagein .4s var(--ease); }
   .enter * { animation: none !important; stroke-dashoffset: 0 !important; }
   .hero h1 .w, .hero .lede, .hero .btnrow, .hero .hctl, .hero .hsearch { animation: none; opacity: 1; transform: none; }
 }
+
+/* ---------- animated explanations ---------- */
+.anim { max-width: 1100px; border-radius: var(--r); border: 1px solid var(--gb); background: var(--panel); overflow: hidden; }
+.anim canvas { display: block; width: 100%; aspect-ratio: 960 / 420; background: #12161c; }
+.acap { display: flex; gap: 16px; align-items: baseline; padding: 16px 20px 6px; min-height: 76px; }
+.acap .astep { flex: 0 0 auto; font-size: .72rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--acc); }
+.acap p { margin: 0; font-size: 1.05rem; color: #e6e8eb; line-height: 1.5; max-width: 82ch; }
+.actl { display: flex; align-items: center; gap: 8px; padding: 8px 20px 16px; flex-wrap: wrap; }
+.actl > button { min-width: 38px; height: 34px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--gb2); background: transparent; color: #fff; font: 600 .82rem var(--font); cursor: pointer; transition: border-color .2s, background .2s; }
+.actl > button:hover { border-color: var(--acc); background: rgba(109,159,214,.08); } .actl .aplay { min-width: 74px; }
+.adots { display: flex; gap: 6px; margin-left: 8px; } .adots button { width: 26px; height: 6px; border-radius: 6px; border: 0; padding: 0; cursor: pointer; background: rgba(255,255,255,.15); } .adots button.on { background: var(--acc); }
+.abar { flex: 1 1 120px; height: 3px; border-radius: 3px; background: rgba(255,255,255,.08); overflow: hidden; margin-left: 8px; } .abar i { display: block; height: 100%; width: 0; background: rgba(109,159,214,.7); }
+@media (max-width: 680px) { .acap { flex-direction: column; gap: 4px; padding: 12px 14px 4px; } .acap p { font-size: .97rem; } .actl { padding: 6px 14px 12px; } .abar { display: none; } }

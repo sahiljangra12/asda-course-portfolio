@@ -77,13 +77,14 @@
     const sec = (id, k, title) => `<h2 class="dsh" id="${id}"><span>${k}</span>${title}</h2>`;
     main.innerHTML = `<div class="wrap tp"><div class="page-head"><p class="kicker">Topic ${String(n).padStart(2, "0")} · Module ${num(it.mi)} · ${m.title}</p><h1>${it.title}</h1><p class="tlede">${t.lede}</p>
         <div class="toc" style="margin-top:24px">${items.map(x => `<a class="chip${x.n === n ? " on" : ""}" href="#topics/${x.n}" title="${x.title.replace(/"/g, "")}">T${x.n}</a>`).join("")}</div>
-        <nav class="jump" aria-label="On this page"><a href="#" data-j="basics">Basics</a><a href="#" data-j="terms">Key terms</a><a href="#" data-j="example">Example</a><a href="#" data-j="maths">The maths</a><a href="#" data-j="mistakes">Mistakes</a><a href="#" data-j="check">Check yourself</a></nav></div>
+        <nav class="jump" aria-label="On this page"><a href="#" data-j="basics">Basics</a><a href="#" data-j="watch">Animation</a><a href="#" data-j="terms">Key terms</a><a href="#" data-j="example">Example</a><a href="#" data-j="maths">The maths</a><a href="#" data-j="mistakes">Mistakes</a><a href="#" data-j="check">Check yourself</a></nav></div>
       ${sec("basics", "01", "The basics")}<ol class="basics">${t.basics.map(b => `<li>${b}</li>`).join("")}</ol>
-      ${sec("terms", "02", "Key terms")}<dl class="terms">${t.terms.map(x => `<div><dt>${x[0]}</dt><dd>${x[1]}</dd></div>`).join("")}</dl>
-      ${sec("example", "03", "Real-life example")}<section class="analysis"><div class="story"><h3>${ex.title}</h3><p>${ex.story}</p></div><div class="abox"></div></section>
-      ${sec("maths", "04", "The maths, in plain words")}<div class="fgrid">${t.formulas.map(x => `<div class="fcard"><div class="formula">$$${x[0]}$$</div><p><b>In words.</b> ${x[1]}</p></div>`).join("")}</div>
-      ${sec("mistakes", "05", "Common mistakes")}<ul class="mistakes">${t.mistakes.map(x => `<li>${x}</li>`).join("")}</ul>
-      ${sec("check", "06", "Check yourself")}<div class="quiz"><p class="q">${t.quiz.q}</p><div class="opts">${t.quiz.options.map((o, k) => `<button type="button" data-i="${k}">${o}</button>`).join("")}</div><p class="why" hidden></p></div>
+      ${sec("watch", "02", "See it step by step")}<div class="anim"></div>
+      ${sec("terms", "03", "Key terms")}<dl class="terms">${t.terms.map(x => `<div><dt>${x[0]}</dt><dd>${x[1]}</dd></div>`).join("")}</dl>
+      ${sec("example", "04", "Real-life example")}<section class="analysis"><div class="story"><h3>${ex.title}</h3><p>${ex.story}</p></div><div class="abox"></div></section>
+      ${sec("maths", "05", "The maths, in plain words")}<div class="fgrid">${t.formulas.map(x => `<div class="fcard"><div class="formula">$$${x[0]}$$</div><p><b>In words.</b> ${x[1]}</p></div>`).join("")}</div>
+      ${sec("mistakes", "06", "Common mistakes")}<ul class="mistakes">${t.mistakes.map(x => `<li>${x}</li>`).join("")}</ul>
+      ${sec("check", "07", "Check yourself")}<div class="quiz"><p class="q">${t.quiz.q}</p><div class="opts">${t.quiz.options.map((o, k) => `<button type="button" data-i="${k}">${o}</button>`).join("")}</div><p class="why" hidden></p></div>
       ${sec("more", "", "Keep practising")}<div class="more">${it.labs.map(id => labById[id] ? `<a class="chip" href="#labs/${id}">Lab: ${labById[id].title}</a>` : "").join("")}<a class="chip" href="#concepts">All concepts</a><a class="chip" href="#datasets">Apply it to a dataset</a></div>
       <nav class="pager" aria-label="Previous and next topic">${prev ? `<a class="prev" href="#topics/${prev.n}"><small>Previous topic</small><span>${prev.title}</span></a>` : `<a class="prev" href="#topics"><small>All topics</small><span>Overview</span></a>`}${next ? `<a class="next" href="#topics/${next.n}"><small>Next topic</small><span>${next.title}</span></a>` : `<a class="next" href="#labs"><small>Finished all 18</small><span>Try the labs</span></a>`}</nav></div>`;
     math(main); fixHats(main);
@@ -91,6 +92,7 @@
     const quiz = main.querySelector(".quiz"); quiz.addEventListener("click", e => { const b = e.target.closest("button"); if (!b || b.disabled) return; const ok = +b.dataset.i === t.quiz.answer;
       quiz.querySelectorAll("button").forEach(x => { x.disabled = true; if (+x.dataset.i === t.quiz.answer) x.classList.add("right"); else if (x === b) x.classList.add("wrong"); });
       const w = quiz.querySelector(".why"); w.hidden = false; w.innerHTML = `<b>${ok ? "Correct." : "Not quite."}</b> ${t.quiz.why}`; fixHats(w); });
+    if (window.ANIM) ANIM.mount(main.querySelector(".anim"), n);
     const r = mount(main.querySelector(".abox"), ex); redraw = r;
   }
 
@@ -269,11 +271,14 @@
   }
 
   /* ---------- Router ---------- */
+  if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+  const toTop = () => { const h = document.documentElement, b = h.style.scrollBehavior; h.style.scrollBehavior = "auto"; window.scrollTo(0, 0); h.style.scrollBehavior = b; };
+  const keepScroll = (v, arg) => !!arg && ((v === "reports") || (v === "concepts") || (v === "topics" && !/^\d+$/.test(arg)));
   function route() {
     if (stopHero) { stopHero(); stopHero = null; } redraw = null;
     const views = { home, topics: course, labs, datasets, concepts, reports, about }, [view0, arg] = (location.hash.replace(/^#\/?/, "") || "home").split("/"), view = view0 === "course" ? "topics" : view0, v = views[view] ? view : "home";
     document.querySelectorAll("[data-nav]").forEach(a => a.dataset.nav === v ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
-    FX.accent(); window.scrollTo(0, 0); views[v](arg); fixHats(main); FX.page(main); FX.enhance(main);
+    FX.accent(); toTop(); views[v](arg); fixHats(main); FX.page(main); FX.enhance(main); if (!keepScroll(v, arg)) { toTop(); requestAnimationFrame(toTop); }
     document.title = ({ home: "ASDA Lab: learn statistics by running it", topics: arg && window.TOPICS && TOPICS[+arg] ? allItems().find(x => x.n === +arg).title : "Topics", labs: (labById[arg] || LABS[0]).title, datasets: (DSETS.find(x => x.id === arg) || { title: "Datasets" }).title, concepts: "Concepts", reports: "Data stories", about: "About" })[v] + (v === "home" ? "" : " | ASDA Lab");
   }
   let rt; window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => redraw && redraw(), 150); });
