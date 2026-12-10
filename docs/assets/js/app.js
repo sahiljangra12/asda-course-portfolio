@@ -10,20 +10,21 @@
   /* ---------- Home ---------- */
   const ACC = { p01: ["#fb923c", "#f43f5e"], p02: ["#22d3ee", "#3b82f6"], p03: ["#34d399", "#22d3ee"], p04: ["#e879f9", "#8b5cf6"], p05: ["#fbbf24", "#fb923c"], p06: ["#818cf8", "#22d3ee"], p07: ["#f87171", "#fb923c"], p08: ["#a78bfa", "#e879f9"], p09: ["#38bdf8", "#818cf8"], p10: ["#f472b6", "#fb923c"], office: ["#facc15", "#34d399"] };
   const MACC = { m1: ["#22d3ee", "#3b82f6"], m2: ["#34d399", "#22d3ee"], m3: ["#f472b6", "#e879f9"], m4: ["#fbbf24", "#fb923c"], m5: ["#818cf8", "#22d3ee"], m6: ["#e879f9", "#818cf8"], m7: ["#fb923c", "#f43f5e"] };
-  const acc = (a, k = "a") => a ? `--${k}1:${a[0]};--${k}2:${a[1]};--acc:${a[1]};--acc2:${a[0]};--a:${a[0]}` : "";
+  const acc = () => "";
   function home() {
     const R = window.REPORTS(), C2 = window.CONCEPTS || {}, words = "Learn statistics by running it".split(" ");
     const steps = [["#topics", "01", "Learn", "Each topic in plain words with its key formula.", ["#22d3ee", "#3b82f6"]], ["#labs", "02", "Play", "Fifteen labs: move a slider and watch the mathematics respond.", ["#34d399", "#22d3ee"]], ["#datasets", "03", "Apply", "Ten real datasets: predict, explore, analyse, read the report.", ["#e879f9", "#818cf8"]], ["#concepts", "04", "Review", "Every concept with its formula, plain words and a self-test.", ["#fb923c", "#f43f5e"]]];
-    const chips = Object.keys(C2).map(id => `<a href="#concepts/${id}"><small>${C2[id].lec} · ${C2[id].name}</small>\\(${C2[id].tex}\\)</a>`).join("");
+    
     main.innerHTML = `<section class="hero"><canvas id="hero" aria-hidden="true"></canvas>
         <div class="inner"><p class="kicker">Applied statistics, hands on</p><h1>${words.map((w, i) => `<span class="w" style="--i:${i}">${w}</span>`).join(" ")}</h1>
           <p class="lede">Fifteen labs you can steer, from a coin toss to logistic regression, and all ten of the course's project datasets worked through. Move a slider, see the mathematics respond, on real data.</p>
-          <div class="btnrow"><a class="btn solid" href="#labs/${LABS[0].id}">Start lab 01</a><a class="btn" href="#datasets">Explore the datasets</a></div>
+          <div class="btnrow"><a class="btn solid" href="#topics">Start with the topics</a><a class="btn" href="#labs/${LABS[0].id}">Open lab 01</a></div>
+          <button class="hsearch" type="button" data-search><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span>Search topics, labs, datasets, concepts</span><kbd class="kbd">/</kbd></button>
           <div class="hctl"><b>Each dot averages</b>${[1, 2, 5, 30].map(n => `<button class="chip${n === 30 ? " on" : ""}" type="button" data-n="${n}">${n} draw${n > 1 ? "s" : ""}</button>`).join("")}</div></div>
         <p class="cap">Each falling dot is the mean of random draws from a lopsided two-humped population. Pick how many draws: with more, the pile turns into a bell. That is the central limit theorem.</p></section>
       <div class="stats"><div><b>${LABS.length}</b><span>Interactive labs</span></div><div><b>18</b><span>Topics covered</span></div><div><b>${DSETS.length + 8}</b><span>Real datasets</span></div><div><b>${Object.keys(C2).length}</b><span>Concepts explained</span></div></div>
-      <div class="marquee" aria-label="Formulas used on this site"><div class="track">${chips}${chips}</div></div>
-      <section class="howto"><p class="kicker">How to use ASDA Lab</p><h2>Learn, <span class="grad">play</span>, apply, review</h2>
+      <section class="quick"><p class="kicker">Jump straight in</p><h2>Most used</h2><div class="qgrid">${[["#topics/7", "Topic 07", "Confidence intervals and tests"], ["#topics/12", "Topic 12", "Linear regression"], ["#topics/18", "Topic 18", "Logistic regression"], ["#labs/clt", "Lab", "Central limit theorem"], ["#labs/bootstrap", "Lab", "Bootstrap against the formula"], ["#labs/lasso", "Lab", "Ridge or lasso?"], ["#datasets/p04", "Dataset P04", "Email A/B experiment"], ["#concepts", "Reference", "All concepts and formulas"]].filter(q => !q[0].startsWith("#labs/") || labById[q[0].slice(6)]).map(q => `<a href="${q[0]}"><small>${q[1]}</small><b>${q[2]}</b></a>`).join("")}</div></section>
+      <section class="howto"><p class="kicker">How to use ASDA Lab</p><h2>Learn, play, apply, review</h2>
         <div class="steps4">${steps.map(s => `<a href="${s[0]}" style="${acc(s[4])}"><span class="ico">${s[1]}</span><b>${s[2]}</b><span>${s[3]}</span></a>`).join("")}</div></section>
       ${M.map((m, i) => { const b = BANDS[m.id]; return `<section class="band" style="${acc(MACC[m.id])}"><div class="copy"><p class="kicker">Module ${num(i)} / ${m.topics}</p><h2>${m.title}</h2><p>${m.blurb}</p>
           <div class="links">${b.labs.map(id => `<a href="#labs/${id}">${labById[id].title}<span>Lab ${num(LABS.indexOf(labById[id]))}</span></a>`).join("")}</div>
@@ -33,7 +34,6 @@
         <div class="rows">${DSETS.map(x => `<a href="#datasets/${x.id}" style="${acc(ACC[x.id])}"><span class="n">${x.code}</span><span class="t">${x.title}</span><span class="go">Explore</span></a>`).join("")}</div></section>
       <section class="stories"><p class="kicker">Six short investigations</p><h2>Data stories</h2>
         <div class="rows">${R.map((r, i) => `<a href="#reports/${r.id}"><span class="n">${num(i)}</span><span class="t">${r.title}</span><span class="go">Read</span></a>`).join("")}</div></section>`;
-    math(main.querySelector(".marquee"));
     const draw = () => main.querySelectorAll(".band .plot").forEach(p => { const lab = labById[p.dataset.lab], v = lab.view(JSON.parse(JSON.stringify(lab.state)), () => {}), c = v.charts[+p.dataset.i]; Chart.draw(p, { ...c.spec, h: 360, title: c.title }); });
     draw(); redraw = () => { main.querySelectorAll(".band .plot").forEach(p => p.classList.add("noanim")); draw(); };
     const cv = document.getElementById("hero"); stopHero = hero(cv, 30);
@@ -45,14 +45,14 @@
     const ctx = cv.getContext("2d"), dpr = Math.min(2, window.devicePixelRatio || 1); let W, H; const size = () => { W = cv.clientWidth; H = cv.clientHeight; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }; size();
     const r = S.rng(30 + nDraw), draw1 = () => r.u() < 0.5 ? r.normal(-2, 1) : r.normal(3, 0.5), mu = 0.5, sd = Math.sqrt(0.5 * 5 + 0.5 * 9.25 - 0.25), se = sd / Math.sqrt(nDraw);
     const span = nDraw === 1 ? [-5.5, 5] : [mu - 3.8 * se, mu + 3.8 * se], BINS = 45, lo = span[0], hi = span[1], counts = new Array(BINS).fill(0), falling = [], TOTAL = 1500, reduce = matchMedia("(prefers-reduced-motion: reduce)").matches; let made = 0, raf, dead = false;
-    const stops = [[34, 211, 238], [129, 140, 248], [232, 121, 249], [251, 146, 60]], col = t => { const u = Math.max(0, Math.min(0.999, t)) * 3, k = Math.floor(u), f2 = u - k; return `rgb(${stops[k].map((v, j) => Math.round(v + (stops[k + 1][j] - v) * f2)).join(",")})`; }, COLS = Array.from({ length: BINS }, (_, k) => col(k / (BINS - 1)));
+    const stops = [[58, 88, 122], [86, 128, 175], [109, 159, 214], [170, 200, 232]], col = t => { const u = Math.max(0, Math.min(0.999, t)) * 3, k = Math.floor(u), f2 = u - k; return `rgb(${stops[k].map((v, j) => Math.round(v + (stops[k + 1][j] - v) * f2)).join(",")})`; }, COLS = Array.from({ length: BINS }, (_, k) => col(k / (BINS - 1)));
     const dens = v => nDraw === 1 ? 0.5 * S.normPdf(v, -2, 1) + 0.5 * S.normPdf(v, 3, 0.5) : S.normPdf(v, mu, se);
     const next = () => { let t = 0; for (let j = 0; j < nDraw; j++) t += draw1(); made++; return Math.floor((t / nDraw - lo) / (hi - lo) * BINS); };
     function frame() {
       if (dead) return; ctx.clearRect(0, 0, W, H); const narrow = W < 700, gx = narrow ? W * 0.04 : W * 0.4, gw = narrow ? W * 0.92 : W * 0.56, base = H * (narrow ? 0.5 : 0.8), dot = Math.max(1.6, Math.min(3.4, gw / BINS / 2.5)), step = dot * 2 + 0.8, cap = Math.floor((base - H * 0.14) / step), scale = Math.max(1, Math.max(...counts) / cap);
       counts.forEach((c, k) => { const n = Math.round(c / scale), x = gx + (k + 0.5) * gw / BINS; ctx.fillStyle = COLS[k]; for (let j = 0; j < n; j++) { ctx.beginPath(); ctx.arc(x, base - dot - j * step, dot, 0, 6.3); ctx.fill(); } }); ctx.shadowBlur = 0;
-      if (made > 80) { const g = ctx.createLinearGradient(gx, 0, gx + gw, 0); g.addColorStop(0, "#22d3ee"); g.addColorStop(0.5, "#e879f9"); g.addColorStop(1, "#fb923c"); ctx.strokeStyle = g; ctx.lineWidth = 2.5; ctx.shadowColor = "#e879f9"; ctx.shadowBlur = 16; ctx.beginPath(); for (let i = 0; i <= 160; i++) { const v = lo + (hi - lo) * i / 160, e = made * dens(v) * (hi - lo) / BINS / scale, x = gx + (v - lo) / (hi - lo) * gw, y = base - e * step; i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); } ctx.stroke(); ctx.shadowBlur = 0; }
-      ctx.strokeStyle = "rgba(165,180,252,.35)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(gx, base + 0.5); ctx.lineTo(gx + gw, base + 0.5); ctx.stroke();
+      if (made > 80) { ctx.strokeStyle = "#e6e8eb"; ctx.lineWidth = 2; ctx.beginPath(); for (let i = 0; i <= 160; i++) { const v = lo + (hi - lo) * i / 160, e = made * dens(v) * (hi - lo) / BINS / scale, x = gx + (v - lo) / (hi - lo) * gw, y = base - e * step; i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); } ctx.stroke(); ctx.shadowBlur = 0; }
+      ctx.strokeStyle = "rgba(230,232,235,.3)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(gx, base + 0.5); ctx.lineTo(gx + gw, base + 0.5); ctx.stroke();
       for (let i = falling.length - 1; i >= 0; i--) { const d = falling[i]; d.y += d.v; d.v += 0.45; const ty = base - dot - Math.round(counts[d.k] / scale) * step; if (d.y >= ty) { counts[d.k]++; falling.splice(i, 1); continue; } ctx.fillStyle = COLS[d.k]; ctx.beginPath(); ctx.arc(gx + (d.k + 0.5) * gw / BINS, d.y, dot * 1.15, 0, 6.3); ctx.fill(); }
       let add = made < 50 ? (Math.random() < 0.4 ? 1 : 0) : 5; while (add-- > 0 && made < TOTAL) { const k = next(); if (k >= 0 && k < BINS) falling.push({ k, y: -6, v: 3 + Math.random() * 3 }); }
       if (made < TOTAL || falling.length) raf = requestAnimationFrame(frame);

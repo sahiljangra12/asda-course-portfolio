@@ -43,9 +43,47 @@
     const cols = ["#22d3ee", "#818cf8", "#e879f9", "#fb923c", "#34d399", "#facc15"], P = Array.from({ length: 140 }, () => { const a = Math.random() * Math.PI * 2, s = 4 + Math.random() * 9; return { x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 6, r: 3 + Math.random() * 4, c: cols[Math.floor(Math.random() * cols.length)], rot: Math.random() * 6, vr: (Math.random() - .5) * .4, life: 0 }; });
     const tick = () => { c.clearRect(0, 0, innerWidth, innerHeight); let alive = 0; P.forEach(p => { p.life++; p.vy += 0.28; p.vx *= 0.985; p.x += p.vx; p.y += p.vy; p.rot += p.vr; if (p.y < innerHeight + 20 && p.life < 160) { alive++; c.save(); c.translate(p.x, p.y); c.rotate(p.rot); c.globalAlpha = Math.max(0, 1 - p.life / 160); c.fillStyle = p.c; c.fillRect(-p.r, -p.r / 2, p.r * 2, p.r); c.restore(); } }); if (alive) requestAnimationFrame(tick); else cv.remove(); }; tick(); }
 
-  function accent(a1, a2) { const r = document.documentElement.style; if (a1) { r.setProperty("--acc", a1); r.setProperty("--acc2", a2 || a1); } else { r.removeProperty("--acc"); r.removeProperty("--acc2"); } }
-  function page(main) { if (reduce) return; main.classList.remove("pg"); void main.offsetWidth; main.classList.add("pg"); }
-  function enhance(root) { surfaces(root); reveal(root); ranges(root); onScroll(); }
+  function accent() { }
 
-  window.FX = { enhance, count, confetti, accent, page, reduce, fill, textNode };
+  /* ---------- back to top ---------- */
+  const top = document.createElement("button"); top.className = "totop"; top.type = "button"; top.setAttribute("aria-label", "Back to top"); top.textContent = "↑"; document.body.appendChild(top);
+  top.addEventListener("click", () => window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" }));
+  window.addEventListener("scroll", () => top.classList.toggle("show", window.scrollY > 900), { passive: true });
+
+  /* ---------- sticky "on this page" bar with the current section highlighted ---------- */
+  let spy = null;
+  function sticky(root) { if (spy) { spy.disconnect(); spy = null; } const bar = root.querySelector(".jump"); if (!bar) return; bar.classList.add("sticky"); const ph = bar.closest(".page-head"); if (ph) ph.after(bar);
+    const links = [...bar.querySelectorAll("a[data-j]")], targets = links.map(a => document.getElementById(a.dataset.j)).filter(Boolean); if (!targets.length || !("IntersectionObserver" in window)) return;
+    const vis = new Map(); spy = new IntersectionObserver(es => { es.forEach(e => vis.set(e.target.id, e.isIntersecting)); let cur = null; for (const t of targets) { if (t.getBoundingClientRect().top < innerHeight * 0.35) cur = t.id; } links.forEach(a => a.classList.toggle("cur", a.dataset.j === cur)); bar.classList.toggle("stuck", window.scrollY > 200); }, { rootMargin: "0px 0px -60% 0px", threshold: [0, 1] });
+    targets.forEach(t => spy.observe(t)); window.addEventListener("scroll", () => { if (!document.body.contains(bar)) return; let cur = null; for (const t of targets) if (t.getBoundingClientRect().top < innerHeight * 0.35) cur = t.id; links.forEach(a => a.classList.toggle("cur", a.dataset.j === cur)); bar.classList.toggle("stuck", bar.getBoundingClientRect().top <= 64); }, { passive: true }); }
+
+  /* ---------- site search (press / or Ctrl+K) ---------- */
+  let index = null; const sk = document.createElement("div"); sk.className = "sk"; sk.setAttribute("role", "dialog"); sk.setAttribute("aria-label", "Search the site");
+  sk.innerHTML = '<div class="skbox"><input type="search" placeholder="Search topics, labs, datasets, concepts…" aria-label="Search"><div class="skres" role="listbox"></div><div class="skfoot"><span><span class="kbd">↑↓</span> move</span><span><span class="kbd">Enter</span> open</span><span><span class="kbd">Esc</span> close</span></div></div>'; document.body.appendChild(sk);
+  const inp = sk.querySelector("input"), res = sk.querySelector(".skres"); let sel = 0, hits = [];
+  function build() { const I = [], strip = h => String(h || "").replace(/<[^>]+>/g, "");
+    const C = window.COURSE, T = window.TOPICS || {}; if (C) C.modules.forEach(m => m.items.forEach(it => I.push({ k: "Topic " + it.n, t: it.title, d: strip((T[it.n] || {}).lede || it.summary), h: "#topics/" + it.n, x: ((T[it.n] && T[it.n].example ? T[it.n].example.title : "") + " " + ((T[it.n] && T[it.n].terms) || []).map(z => z[0]).join(" ")) })));
+    (window.LABS || []).forEach((l, i) => I.push({ k: "Lab " + String(i + 1).padStart(2, "0"), t: l.title, d: strip(l.intro), h: "#labs/" + l.id, x: l.group }));
+    (window.DATASETS || []).forEach(d => I.push({ k: "Dataset " + d.code, t: d.title, d: strip(d.q), h: "#datasets/" + d.id, x: (d.methods || []).map(m => m[1]).join(" ") }));
+    const CO = window.CONCEPTS || {}; Object.keys(CO).forEach(id => I.push({ k: "Concept", t: CO[id].name, d: strip(CO[id].words), h: "#concepts/" + id, x: CO[id].lec }));
+    try { (window.REPORTS ? window.REPORTS() : []).forEach(r => I.push({ k: "Story", t: r.title, d: strip(r.q), h: "#reports/" + r.id, x: "" })); } catch (e) { }
+    [["Topics", "#topics"], ["Labs", "#labs"], ["Datasets", "#datasets"], ["Concepts", "#concepts"], ["Data stories", "#reports"], ["About and sources", "#about"]].forEach(p => I.push({ k: "Page", t: p[0], d: "", h: p[1], x: "" }));
+    I.forEach(o => { o.s = (o.t + " " + o.d + " " + o.x + " " + o.k).toLowerCase(); o.tl = o.t.toLowerCase(); }); return I; }
+  function search(q) { q = q.trim().toLowerCase(); const words = q.split(/\s+/).filter(Boolean);
+    hits = !words.length ? index.filter(o => o.k.startsWith("Topic") || o.k === "Page").slice(0, 12) : index.map(o => { if (!words.every(w => o.s.includes(w))) return null; let sc = 0; words.forEach(w => { if (o.tl.startsWith(w)) sc += 6; else if (o.tl.includes(w)) sc += 4; else sc += 1; }); if (o.k.startsWith("Topic")) sc += 0.5; return { o, sc }; }).filter(Boolean).sort((a, b) => b.sc - a.sc).slice(0, 14).map(z => z.o);
+    sel = 0; render(); }
+  const esc = t => t.replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);
+  function render() { res.innerHTML = hits.length ? hits.map((o, i) => `<a href="${o.h}" class="${i === sel ? "sel" : ""}" role="option"><small>${esc(o.k)}</small><span>${esc(o.t)}${o.d ? `<em>${esc(o.d)}</em>` : ""}</span></a>`).join("") : '<div class="sknone">No matches. Try a word like "bootstrap", "poll" or "regression".</div>'; const a = res.querySelector(".sel"); if (a) a.scrollIntoView({ block: "nearest" }); }
+  function open() { if (!index) index = build(); sk.classList.add("open"); inp.value = ""; search(""); setTimeout(() => inp.focus(), 10); }
+  function close() { sk.classList.remove("open"); }
+  inp.addEventListener("input", () => search(inp.value));
+  inp.addEventListener("keydown", e => { if (e.key === "ArrowDown") { e.preventDefault(); sel = Math.min(hits.length - 1, sel + 1); render(); } else if (e.key === "ArrowUp") { e.preventDefault(); sel = Math.max(0, sel - 1); render(); } else if (e.key === "Enter" && hits[sel]) { e.preventDefault(); location.hash = hits[sel].h; close(); } else if (e.key === "Escape") close(); });
+  res.addEventListener("click", () => close()); sk.addEventListener("click", e => { if (e.target === sk) close(); });
+  document.addEventListener("keydown", e => { const tag = (e.target.tagName || "").toLowerCase(), typing = tag === "input" || tag === "textarea" || tag === "select" || e.target.isContentEditable;
+    if ((e.key === "k" && (e.metaKey || e.ctrlKey)) || (e.key === "/" && !typing)) { e.preventDefault(); open(); } else if (e.key === "Escape" && sk.classList.contains("open")) close(); });
+  document.addEventListener("click", e => { if (e.target.closest && e.target.closest("[data-search]")) { e.preventDefault(); open(); } });
+  function page(main) { if (reduce) return; main.classList.remove("pg"); void main.offsetWidth; main.classList.add("pg"); }
+  function enhance(root) { surfaces(root); reveal(root); ranges(root); sticky(root); onScroll(); }
+
+  window.FX = { enhance, count, confetti, accent, page, reduce, fill, textNode, search: open };
 })();

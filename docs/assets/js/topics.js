@@ -2,7 +2,7 @@
    the formulas read in plain words, common mistakes and a check question, for all 18 topics. */
 (function () {
   const C = Chart.C, f = (v, d = 2) => (+v).toFixed(d), pct = (v, d = 1) => (100 * v).toFixed(d) + "%", big = v => Math.round(v).toLocaleString("en-US");
-  const W = "#ffffff", G = "#9aa4b1", V = "#a78bfa", P = "#f472b6";
+  const W = "#ffffff", G = "#9aa4b1", V = "#a9a3cf", P = "#c99ab4";
   const range = (a, b, s = 1) => { const o = []; for (let v = a; v <= b + 1e-9; v += s) o.push(+v.toFixed(10)); return o; };
   const hist = (xs, lo, hi, k) => { const w = (hi - lo) / k, c = new Array(k).fill(0); xs.forEach(x => { const j = Math.floor((x - lo) / w); if (j >= 0 && j < k) c[j]++; }); return c.map((v, j) => ({ x: lo + (j + 0.5) * w, y: v / (xs.length * w), n: v })); };
   const tpdf = (t, v) => Math.exp(S.lgamma((v + 1) / 2) - S.lgamma(v / 2) - 0.5 * Math.log(v * Math.PI) - (v + 1) / 2 * Math.log(1 + t * t / v));

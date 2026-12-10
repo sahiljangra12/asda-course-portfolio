@@ -2,7 +2,7 @@
 (function () {
   const NS = "http://www.w3.org/2000/svg";
   const el = (tag, attrs = {}, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) if (attrs[k] != null) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
-  const C = { blue: "#5b8cff", orange: "#ff7a45", aqua: "#2dd4bf", ink: "#ffffff", muted: "#9aa4b1", grid: "rgba(160,170,255,.10)", navy: "#5b8cff", surface: "#0b0e1c" };
+  const C = { blue: "#6d9fd6", orange: "#d8895b", aqua: "#5fb3a1", ink: "#ffffff", muted: "#9aa4b1", grid: "rgba(255,255,255,.07)", navy: "#6d9fd6", surface: "#161b22" };
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches, seen = "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.remove("wait"); seen.unobserve(e.target); } }), { threshold: 0.15 }) : null;
   const stag = (k, n, span) => Math.round(n > 1 ? k / (n - 1) * span : 0);
 
@@ -75,7 +75,7 @@
     });
     if (spec.ylabels) spec.ylabels.forEach(l => { const t = el("text", { x: m.l - 8, y: py(l.y) + 4, "text-anchor": "end", class: "tick strong" }, svg); t.textContent = l.text; });
     if (hoverLines.length) {
-      const cross = el("line", { y1: m.t, y2: H - m.b, stroke: "rgba(165,180,252,.6)", "stroke-width": 1, visibility: "hidden" }, svg);
+      const cross = el("line", { y1: m.t, y2: H - m.b, stroke: "rgba(230,232,235,.4)", "stroke-width": 1, visibility: "hidden" }, svg);
       const marks = hoverLines.map(L => el("circle", { r: 4.5, fill: L.color || C.blue, stroke: C.surface, "stroke-width": 2, visibility: "hidden" }, svg));
       const hit = el("rect", { x: m.l, y: m.t, width: W - m.l - m.r, height: H - m.t - m.b, fill: "transparent" }, svg);
       hit.addEventListener("mousemove", ev => { const r = svg.getBoundingClientRect(); const xv = xd[0] + ((ev.clientX - r.left) * (W / r.width) - m.l) / (W - m.l - m.r) * (xd[1] - xd[0]); let html = "", cx = null;
