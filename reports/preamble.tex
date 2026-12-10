@@ -1,0 +1,26 @@
+% Shared preamble for the ASDA Lab dataset reports (same style as the course final-project report).
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{charter}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,bm}
+\usepackage{graphicx}
+\usepackage{booktabs,tabularx,array}
+\usepackage{caption}
+\usepackage[hyphens]{url}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage[authoryear,round]{natbib}
+\usepackage[colorlinks=true,linkcolor={black},citecolor={blue!50!black},urlcolor={blue!50!black}]{hyperref}
+\captionsetup{font=small,labelfont=bf,skip=3pt}
+\setlist{nosep,leftmargin=1.4em}
+\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
+\graphicspath{{../figures/}}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\emergencystretch=2em
+\newcommand{\lec}[1]{L#1}
+\newcommand{\course}{EN.553.413/613 Applied Statistics and Data Science I, Johns Hopkins University, Fall 2026}
+\newcommand{\coursebib}{\bibitem[Maddu(2026)]{maddu2026} Maddu, S. (2026). \emph{413/613 Applied Statistics \& Data Science I}, Lectures 1--18. Department of Applied Mathematics and Statistics, Johns Hopkins University. \url{https://suryanarayanamk.github.io/Lab-website/teaching.html}.}
+\newcommand{\reprobox}[1]{\section{Reproducibility}
+Every number in this report is a macro written by \texttt{analysis/datasets/#1.py}, which also draws the figures and the data file behind the dataset's web page; nothing is typed by hand. All estimators (OLS with standard errors, ridge, lasso by coordinate descent, logistic regression by Newton--Raphson, bootstrap, Beta posteriors, $K$-fold cross-validation) are our own code in \texttt{analysis/asda/stats\_tools.py}, checked by 55 unit tests against \texttt{scipy} and \texttt{scikit-learn} and by data sanity tests (\texttt{python -m pytest analysis}). \texttt{python analysis/datasets/run\_all.py} rebuilds everything from the original downloads listed in \texttt{analysis/SOURCES.md}. Lecture numbers (\lec{1}--\lec{18}) refer to the course lecture notes \citep{maddu2026}. Interactive version: \url{https://sahiljangra12.github.io/asda-course-portfolio/\#datasets/#1}.}

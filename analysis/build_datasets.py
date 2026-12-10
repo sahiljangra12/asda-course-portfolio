@@ -97,14 +97,16 @@ def airquality():
     missing = {c: int(raw[c].isna().sum()) for c in gt + sensors + weather}
     # Calibration table: rows where the reference CO analyser and every sensor are present.
     keep = ["CO(GT)"] + sensors + weather + ["hour"]
-    cal = raw[keep].dropna().reset_index(drop=True)
+    cal = raw[keep + ["month"]].dropna().reset_index(drop=True)
+    months = sorted(cal["month"].unique())
+    cal["mi"] = cal["month"].map({m: i for i, m in enumerate(months)})
     # Hour-of-day profiles (weekday vs weekend) of the reference CO.
     raw["weekend"] = raw["dow"] >= 5
     prof = (raw.groupby(["weekend", "hour"])["CO(GT)"].agg(["mean", "std", "count"]).reset_index())
     monthly = raw.groupby("month")[["CO(GT)", "NOx(GT)", "T"]].mean().reset_index()
     save("p03", {
         "n": len(raw), "start": str(ts.min()), "end": str(ts.max()), "missing": missing,
-        "cal": {"n": len(cal), "cols": columns_block(cal, keep, 2)},
+        "cal": {"n": len(cal), "cols": columns_block(cal, keep + ["mi"], 2), "months": months},
         "profile": {k: r(prof[k].to_numpy(), 3) for k in ["hour", "mean", "std", "count"]} | {"weekend": prof["weekend"].astype(int).tolist()},
         "monthly": {"month": monthly["month"].tolist(), **{k: r(monthly[k].to_numpy(), 2) for k in ["CO(GT)", "NOx(GT)", "T"]}},
     })

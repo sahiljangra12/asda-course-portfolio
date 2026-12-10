@@ -81,7 +81,7 @@
 
   /* Lazy JSON loader with cache. */
   const cache = {};
-  ML.load = name => cache[name] || (cache[name] = fetch(`assets/data/${name}.json?v=1`).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }));
+  ML.load = name => cache[name] || (cache[name] = fetch(`assets/data/${name}.json?v=2`).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }));
 
   window.ML = ML;
 })();

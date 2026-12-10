@@ -1,0 +1,54 @@
+\input{../preamble.tex}
+\input{numbers.tex}
+\title{\vspace{-1.6cm}\textbf{P02 NASA Airfoil Self-Noise}\\[2pt]\large How complex must a noise model be, and does a physical rescaling of frequency help?}
+\author{Sahil\\[2pt]\small \course}
+\date{\vspace{-1.1cm}}
+\begin{document}
+\maketitle
+\begin{abstract}\noindent\small
+NASA measured the noise of airfoil blade sections in a wind tunnel: \NObs{} sound levels from \NCfg{} configurations. Rescaling frequency into the dimensionless Strouhal number $f\delta/U$ raises its correlation with noise from \CorrLF{} to \CorrSt{} and lowers the cross-validated error of every polynomial model. Cross-validation, AIC and BIC agree on a degree-\SDegCV{} polynomial in log Strouhal number (CV RMSE \SCVRMSE{} dB); for raw frequency they disagree (BIC degree \FDegBIC, AIC \FDegAIC, CV \FDegCV). A lasso with \PInter{} interaction terms reaches \LassoGroupRMSE{} dB on configurations it has not seen; cross-validation that splits rows instead of configurations understates this error by \Optimism\%.
+\end{abstract}
+
+\section{Research question}
+Blades of wind turbines, helicopters and fans make broadband ``self-noise'' as the boundary layer passes the trailing edge. Aerodynamic theory says the spectrum should depend on frequency mainly through the Strouhal number $\mathrm{St}=f\delta/U$, frequency scaled by boundary-layer thickness $\delta$ and flow speed $U$ \citep{brooks1989}. We ask:
+\begin{enumerate}
+\item[\textbf{Q1}] How flexible must a regression in frequency be to describe the noise spectrum, and does the physical rescaling to $\mathrm{St}$ give a better model than raw frequency?
+\item[\textbf{Q2}] How well can a regularised model with interactions predict the noise of a blade configuration that it has not seen, and how much does the validation design matter?
+\end{enumerate}
+\textbf{What the variables can establish.} Angle, chord, speed and frequency were \emph{set} by the experimenters, so within the tested range their associations with noise are close to controlled comparisons; but only \NCfg{} configurations were run and thickness is itself determined by the other settings, so we cannot separate every factor, and nothing outside the tested ranges is supported.
+
+\section{Data}
+\textbf{Source.} UCI \emph{Airfoil Self-Noise} \citep{brooks1989,ucidata}. \textbf{Unit of observation:} one frequency band (\NFreq{} distinct bands, 200--20{,}000 Hz) in one wind-tunnel configuration. \textbf{Variables:} frequency $f$ (Hz), angle of attack (degrees), chord length (m), free-stream velocity $U$ (4 values, 31.7--71.3 m/s), suction-side displacement thickness $\delta$ (m), and the outcome, scaled sound pressure level (\SoundMin--\SoundMax{} dB). \textbf{Missing or unusual data.} None missing. The rows are \emph{not} independent: the \NObs{} rows are \NCfg{} spectra of 8--19 bands each, so a random row split puts neighbouring bands of the same spectrum on both sides. All validation below therefore holds out whole configurations. Frequency and thickness span orders of magnitude and are used on a $\log_{10}$ scale.
+
+\section{Concepts and approach}
+\paragraph{Analysis 1 (Q1): transformation, polynomial regression and model selection.}
+\emph{Concept 1, transformation (\lec{6}).} We compare $x=\log_{10}f$ with $x=\log_{10}(f\delta/U)$, standardised. \emph{Concept 2, polynomial features (\lec{14}).} For degree $d$,
+\begin{equation}
+Y_i=\beta_0+\sum_{k=1}^{d}\gamma_k x_i^{k}+\beta_1\,\text{angle}_i+\beta_2\,\text{chord}_i+\beta_3U_i+\beta_4\log_{10}\delta_i+\varepsilon_i,
+\end{equation}
+still linear in the coefficients, fitted by OLS. \emph{Concept 3, choosing complexity (\lec{14}--\lec{15}).} Training error always falls with $d$, so we compare $d=1,\dots,8$ by $\mathrm{AIC}=-2\hat\ell+2k$, $\mathrm{BIC}=-2\hat\ell+k\log n$ (with $-2\hat\ell=n\log(\mathrm{RSS}/n)+\text{const}$) and by 10-fold CV with whole configurations held out. In words: AIC and BIC charge each extra parameter 2 or $\log n\approx7.3$ units of fit; CV measures error on spectra the fit never saw. Residuals are then checked for non-constant variance (\lec{13}).
+
+\paragraph{Analysis 2 (Q2): regularisation and honest validation.}
+\emph{Concept 1, interactions and collinearity.} Cubic Strouhal terms, the four conditions and all pairwise products give \PInter{} features. \emph{Concept 2, the lasso (\lec{16}--\lec{17}).} $\hat{\bm\beta}_\lambda=\arg\min\|\mathbf y-\beta_0\mathbf 1-Z\bm\beta\|_2^2+\lambda\|\bm\beta\|_1$ on standardised $Z$, solved by coordinate descent. \emph{Concept 3, grouped versus random $K$-fold CV (\lec{14}).} We run CV twice along the $\lambda$ path: folds of whole configurations (the honest target: a new blade) and folds of random rows.
+
+\section{Results}
+\paragraph{Q1.} In raw frequency the spectra of different speeds are offset from one another (Fig.~\ref{fig:spec}a); as functions of the Strouhal number they line up into one falling curve (b), as the theory predicts. The Strouhal model has lower grouped-CV error at every degree (c). For log Strouhal, AIC, BIC and CV all choose degree \SDegCV{} (grouped CV RMSE \SCVRMSE{} dB, $R^2=\SRsq$). For raw frequency the criteria disagree, BIC choosing \FDegBIC, AIC \FDegAIC{} and CV \FDegCV{} (the largest degree tried), and the best CV error is only \FCVRMSE{} dB. In the chosen model, at fixed Strouhal number, each extra degree of angle of attack changes the noise by \BAng{} dB (SE \SeAng) and a 10 cm longer chord by \BChord{} dB (SE \SeChord); once frequency is scaled by $U$, the remaining velocity term is small (\BVel{} dB per m/s, SE \SeVel). Residual spread grows from \SdLow{} dB in the lowest third of fitted values to \SdHigh{} dB in the highest (Fig.~\ref{fig:mod}a), so the constant-variance assumption is only approximate and OLS standard errors should be read as rough.
+
+\begin{figure}[t]\centering\includegraphics[width=\textwidth]{p02_spectrum.pdf}
+\caption{(a) Sound level against log frequency, coloured by wind speed. (b) The same against log Strouhal number. (c) 10-fold CV RMSE by polynomial degree; solid: configurations held out, dashed: random rows.}\label{fig:spec}\end{figure}
+
+\paragraph{Q2.} With interactions, the lasso's grouped CV error falls to \LassoGroupRMSE{} dB at $\lambda=\LassoLam$ (Fig.~\ref{fig:mod}b), where it keeps \LassoKept{} of \PInter{} terms: with 1,503 rows and few parameters, little penalty is needed. Interactions matter far more than shrinkage: the RMSE drops from \SCVRMSE{} to \LassoGroupRMSE{} dB. Random-row CV reports \LassoRandRMSE{} dB, \Optimism\% lower than the honest grouped estimate, because neighbouring frequency bands of a held-out spectrum are almost copies of training rows.
+
+\begin{figure}[t]\centering\includegraphics[width=.92\textwidth]{p02_models.pdf}
+\caption{(a) Residuals of the degree-\SDegCV{} Strouhal model. (b) Lasso with \PInter{} terms: grouped and random 10-fold CV error along the $\lambda$ path.}\label{fig:mod}\end{figure}
+
+\section{Interpretation and limitations}
+A physically motivated transformation did more than extra flexibility: it made the three model-selection criteria agree and improved prediction at every degree. A model with interactions predicts new configurations to about 3 dB; a 3 dB error is a factor of two in acoustic power, so the model is useful for comparing designs but not for certifying a blade. \emph{Uncertainty and validation:} only \NCfg{} configurations exist, so the CV error itself is uncertain (shaded band); holding out whole configurations is essential, and random splits flatter the model. \emph{Limits:} the residuals show non-constant variance and structure at high fitted values (loud, low-frequency conditions), which the polynomial does not capture; and the four speeds and six chords tested leave large gaps, so predictions between them are interpolations of a sparse design.
+
+\reprobox{p02}
+\begin{thebibliography}{9}
+\bibitem[Brooks et~al.(1989)]{brooks1989} Brooks, T.~F., Pope, D.~S. and Marcolini, M.~A. (1989). \emph{Airfoil Self-Noise and Prediction}. NASA Reference Publication 1218.
+\coursebib
+\bibitem[Brooks et~al.(2014)]{ucidata} Brooks, T., Pope, D. and Marcolini, M. (2014). Airfoil Self-Noise [Dataset]. UCI Machine Learning Repository. \url{https://doi.org/10.24432/C5VW2C}.
+\end{thebibliography}
+\end{document}

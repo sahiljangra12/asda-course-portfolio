@@ -1,0 +1,65 @@
+\input{../preamble.tex}
+\input{numbers.tex}
+\title{\vspace{-1.6cm}\textbf{P04 Hillstrom Email Marketing Experiment}\\[2pt]\large Does an email cause visits and purchases, which email works better, and for whom?}
+\author{Sahil\\[2pt]\small \course}
+\date{\vspace{-1.1cm}}
+\begin{document}
+\maketitle
+\begin{abstract}\noindent\small
+\NCust{} customers were randomly sent a men's-merchandise email, a women's-merchandise email or no email. Over two weeks the men's email raised the purchase rate from \ConvC\% to \ConvM\% (difference \CMDiff{} percentage points, 95\% CI \CMLo--\CMHi; $z=\CMZ$) and the women's email to \ConvW\% (\CWDiff{} points, \CWLo--\CWHi). The men's email beats the women's email with posterior probability \PostMW\%. Among customers who bought anyway, spending did not change (bootstrap 95\% CI for the difference in mean order \$\BuyLo{} to \$\BuyHi), so the extra revenue came from more buyers, not bigger baskets. A logistic regression with interactions finds that the women's email works mainly on customers who had bought only women's items before (interaction odds ratio \ORIntW, 95\% CI \ORIntWlo--\ORIntWhi), while the men's email works across groups.
+\end{abstract}
+
+\section{Research question}
+Marketing emails are cheap to send but can annoy customers, so a retailer needs to know whether they change behaviour, which message to send, and to whom. Because the email was assigned by a random draw, this dataset supports \emph{causal} answers \citep{hillstrom2008}. We ask:
+\begin{enumerate}
+\item[\textbf{Q1}] Did each email increase site visits, purchases and spending in the two weeks after it was sent, and by how much?
+\item[\textbf{Q2}] How sure can we be that the men's email works better than the women's email?
+\item[\textbf{Q3}] For which customers does each email work, and does it change how much buyers spend?
+\end{enumerate}
+\textbf{What the variables can establish.} Differences between arms are causal effects of receiving the email (intention to treat: we do not know who opened it). Differences between customer groups \emph{within} an arm are associations, because history was not randomised; but comparing arms within a group is still a randomised comparison. Effects are for this retailer's existing customers over two weeks, not for new customers or long-run loyalty.
+
+\section{Data}
+\textbf{Source.} Kevin Hillstrom's MineThatData E-Mail Analytics Challenge \citep{hillstrom2008}. \textbf{Unit of observation:} one customer who bought in the previous twelve months. \textbf{Variables:} \emph{treatment} (men's email \NM, women's email \NW, no email \NC{} customers); \emph{pre-treatment} months since last purchase (recency), dollars spent in the past year (history; median \$\HistMed), whether they bought men's and/or women's merchandise (\ShareMensOnly\% bought only men's), new customer in the past year, zip-code type and purchase channel; \emph{outcomes} visit (0/1), conversion (purchase, 0/1) and dollars spent in the two weeks. \textbf{Missing or unusual data.} None missing. Outcomes are rare (\Buyers{} buyers in total) and spending is zero for 99\% of customers, so mean spend is driven by a few hundred buyers. Randomisation is checked by comparing pre-treatment variables across arms: they agree closely (for example mean past spend differs by at most \$\BalHist{} between arms).
+
+\section{Concepts and approach}
+\paragraph{Analysis 1 (Q1): two-sample inference.}
+\emph{Concept 1, proportions as means and the CLT (\lec{4}--\lec{5}).} A purchase rate is the mean of 0/1 outcomes, so $\hat p\approx\mathcal N(p,\,p(1-p)/n)$ for large $n$. \emph{Concept 2, the two-proportion $z$ test and confidence interval (\lec{7}--\lec{8}).}
+\begin{equation}
+z=\frac{\hat p_1-\hat p_0}{\sqrt{\hat p(1-\hat p)(1/n_1+1/n_0)}},\qquad \hat p_1-\hat p_0\pm1.96\sqrt{\frac{\hat p_1(1-\hat p_1)}{n_1}+\frac{\hat p_0(1-\hat p_0)}{n_0}},
+\end{equation}
+``observed difference over the size of difference luck alone would produce''; $\hat p$ pools both arms under $H_0$. Spending uses Welch's $t$. \emph{Power (\lec{8}):} with \NC{} customers per arm, the smallest purchase-rate lift detectable with 80\% power at $\alpha=0.05$ is \MDE{} points, so the study can see effects of the size found but not much smaller ones.
+
+\paragraph{Analysis 2 (Q2): Bayesian updating (\lec{10}--\lec{11}).}
+With a uniform $\mathrm{Beta}(1,1)$ prior and $k$ buyers out of $n$, the posterior of an arm's purchase rate is $\mathrm{Beta}(1+k,\,1+n-k)$ (prior counts plus observed counts). $P(p_{\text{men}}>p_{\text{women}}\mid\text{data})$ is estimated from 200{,}000 independent posterior draws. This answers the manager's question directly as a probability, which a $p$-value does not.
+
+\paragraph{Analysis 3 (Q3): heterogeneity and the bootstrap.}
+\emph{Concept 1, logistic regression (\lec{18}).} $P(\text{buy}_i=1)=\sigma(\eta_i)$ with $\eta_i=\beta_0+\beta_1M_i+\beta_2W_i+\bm\gamma^T\mathbf h_i+\beta_7M_i\cdot\text{menOnly}_i+\beta_8W_i\cdot\text{womenOnly}_i$, where $M,W$ mark the emails and $\mathbf h$ the purchase history, fitted by maximum likelihood (Newton--Raphson), with standard errors from the inverse Fisher information. $e^{\beta}$ is an odds ratio; an interaction odds ratio above 1 means the email works \emph{better} in that group. \emph{Concept 2, subgroup confidence intervals (\lec{7}).} Email-minus-none differences within each purchase-history group. With six comparisons, about one in twenty intervals would miss zero by chance alone, so we look for consistent patterns rather than single significant groups. \emph{Concept 3, the bootstrap (\lec{9}).} Mean spend among buyers is skewed and based on only \BuyM{} and \BuyC{} buyers; we resample buyers within each arm 5,000 times and take the 2.5\% and 97.5\% percentiles of the difference in means.
+
+\section{Results}
+\paragraph{Q1.} Both emails raised every outcome (Fig.~\ref{fig:ab}a,b; Table~\ref{tab:p04}). Visits rose by \VMDiff{} points with the men's email (\VMLo--\VMHi) and \VWDiff{} with the women's (\VWLo--\VWHi). Purchases rose by \CMDiff{} points (\CMLo--\CMHi; relative to the \ConvC\% baseline, roughly a doubling) and \CWDiff{} points (\CWLo--\CWHi). Spending per customer rose by \$\SMDiff{} (\SMLo--\SMHi) and \$\SWDiff{} (\SWLo--\SWHi).
+
+\begin{table}[t]\centering\small
+\caption{Effects of each email against no email (95\% CI). Purchase and visit effects in percentage points; spend in dollars per customer.}\label{tab:p04}
+\begin{tabular}{lccc}\toprule & Visit & Purchase & Spend (\$)\\\midrule
+Men's email & \VMDiff{} (\VMLo, \VMHi) & \CMDiff{} (\CMLo, \CMHi) & \SMDiff{} (\SMLo, \SMHi)\\
+Women's email & \VWDiff{} (\VWLo, \VWHi) & \CWDiff{} (\CWLo, \CWHi) & \SWDiff{} (\SWLo, \SWHi)\\
+Men's minus women's & -- & \CMWDiff{} (\CMWLo, \CMWHi) & --\\\bottomrule\end{tabular}\end{table}
+\begin{figure}[t]\centering\includegraphics[width=\textwidth]{p04_abtest.pdf}
+\caption{(a) Visit rate and (b) purchase rate by arm with 95\% CIs. (c) Beta posterior of each arm's purchase rate (uniform prior).}\label{fig:ab}\end{figure}
+
+\paragraph{Q2.} The posteriors barely overlap (Fig.~\ref{fig:ab}c): 95\% credible intervals \CrLoC--\CrHiC\% (none), \CrLoW--\CrHiW\% (women's) and \CrLoM--\CrHiM\% (men's). $P(\text{men's}>\text{women's}\mid\text{data})=\PostMW\%$ and $P(\text{women's}>\text{none})=\PostWN\%$. The frequentist comparison agrees: men's minus women's is \CMWDiff{} points (\CMWLo--\CMWHi, $z=\CMWZ$).
+
+\paragraph{Q3.} In the logistic model the men's email multiplies the odds of buying by \ORM{} (\ORMlo--\ORMhi) for the reference group, and its interaction with men's-only buyers is \ORInt{} (\ORIntlo--\ORInthi): no evidence it works differently there. The women's email has odds ratio \ORW{} (\ORWlo--\ORWhi) outside its target group but an interaction of \ORIntW{} (\ORIntWlo--\ORIntWhi) among women's-only buyers: it works mainly on customers who already buy women's items. The subgroup intervals (Fig.~\ref{fig:who}a) show the same pattern, with the women's email close to zero for men's-only buyers. New customers buy less (odds ratio \ORNew) and higher past spenders more (\ORHist), associations not affected by the email. Among buyers, mean spend with the men's email minus none is \$\BuyDiff, bootstrap 95\% CI \$\BuyLo{} to \$\BuyHi{} (Fig.~\ref{fig:who}b).
+
+\begin{figure}[t]\centering\includegraphics[width=.92\textwidth]{p04_who.pdf}
+\caption{(a) Email minus no email in purchase rate within purchase-history groups (95\% CI). (b) Bootstrap distribution of the difference in mean spend among buyers (men's minus none); dashed: 95\% percentile interval.}\label{fig:who}\end{figure}
+
+\section{Interpretation and limitations}
+Sending the men's email to everyone produces the largest increase in visits, purchases and revenue; the women's email is a sensible choice only for customers who buy women's items. Both work by converting more customers, not by enlarging orders. \emph{Uncertainty:} purchases are rare, so effects are known to within about $\pm0.2$ points; the bootstrap interval for buyer spend is wide (\$\BuyLo{} to \$\BuyHi) and cannot rule out moderate changes. \emph{Validation:} randomisation was checked through balance of pre-treatment variables; the Bayesian and frequentist analyses agree. \emph{Limits:} the outcome window is two weeks, so we cannot see long-run effects such as unsubscribes; the treatment is \emph{sending}, not reading; subgroup findings involve several comparisons and should be confirmed in a new campaign; and the customers are one retailer's 2008 customer base.
+
+\reprobox{p04}
+\begin{thebibliography}{9}
+\bibitem[Hillstrom(2008)]{hillstrom2008} Hillstrom, K. (2008). The MineThatData E-Mail Analytics and Data Mining Challenge. MineThatData blog, March 2008. \url{https://blog.minethatdata.com/2008/03/}.
+\coursebib
+\end{thebibliography}
+\end{document}

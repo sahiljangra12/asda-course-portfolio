@@ -1,0 +1,56 @@
+\input{../preamble.tex}
+\input{numbers.tex}
+\title{\vspace{-1.6cm}\textbf{P03 Air Quality Sensors}\\[2pt]\large Calibrating cheap sensors by regression, and whether the calibration survives the seasons}
+\author{Sahil\\[2pt]\small \course}
+\date{\vspace{-1.1cm}}
+\begin{document}
+\maketitle
+\begin{abstract}\noindent\small
+Five low-cost metal-oxide sensors sat next to a certified carbon-monoxide analyser in an Italian city for a year (\NHours{} hours). A linear calibration on the sensors and weather, fitted on the first eight months, explains $R^2=\EarlyRsq$ of reference CO in those months. A random train/test split would report an error of \AllRand{} mg/m$^3$; tested honestly on the five later months it is \AllTime{} mg/m$^3$, with a systematic under-prediction of up to \BiasMax{} mg/m$^3$. The calibration drifts: a cheap sensor network needs periodic recalibration. CO also follows a strong traffic rhythm, peaking at \PeakHour{}:00 on weekdays; at 8 a.m.\ weekdays exceed weekends by \RushDiff{} mg/m$^3$ (95\% CI \RushLo--\RushHi).
+\end{abstract}
+
+\section{Research question}
+Certified analysers cost tens of thousands of euros; arrays of cheap chemical sensors cost little but respond to several gases, temperature and humidity at once. If regression can map their responses to the reference concentration, cities could monitor air quality street by street \citep{devito2008}. We ask:
+\begin{enumerate}
+\item[\textbf{Q1}] How accurately can a regression on the five sensor responses (and weather) reproduce the reference CO concentration, and which sensors carry the information?
+\item[\textbf{Q2}] Does a calibration fitted on early months still hold months later, or do the sensors drift?
+\item[\textbf{Q3}] How does CO vary over the day and the week, and how precisely do we know the hourly means?
+\end{enumerate}
+\textbf{What the variables can establish.} One station and one sensor box: the data can show how well \emph{this} array can be calibrated at \emph{this} site and how its calibration ages; they cannot show that another array, or the same model at another site, would behave the same. The daily pattern is descriptive: traffic is the obvious explanation, but no traffic counts are in the data.
+
+\section{Data}
+\textbf{Source.} UCI \emph{Air Quality} \citep{devito2008,ucidata}, \Start{} to \End. \textbf{Unit of observation:} one hour. \textbf{Variables:} reference concentrations from the certified analyser, CO (mg/m$^3$, mean \COmean, SD \COsd), NO$_x$, NO$_2$, benzene and non-methane hydrocarbons; hourly-averaged responses of five sensors S1--S5 (nominally targeting CO, NMHC, NO$_x$, NO$_2$ and O$_3$, dimensionless); temperature ($^\circ$C) and relative and absolute humidity. \textbf{Missing or unusual data.} The file codes missing values as $-200$; we recode them as missing (treating $-200$ as a number would wreck every mean). Reference CO is missing in \MissCO\% of hours and the sensors in \MissSens\%; the NMHC reference is missing in \MissNMHC\% and is not used. Calibration uses the \NCal{} hours where reference CO, all five sensors and weather are present. These are complete cases, which is reasonable if gaps come from instrument downtime unrelated to the concentration; long gaps (for example in August) make some months thin.
+
+\section{Concepts and approach}
+\paragraph{Analysis 1 (Q1--Q2): calibration regression and its validation.}
+\emph{Concept 1, multiple linear regression (\lec{12}--\lec{13}).} $\text{CO}_i=\beta_0+\sum_{j=1}^{5}\beta_j S_{ji}+\beta_6T_i+\beta_7\mathrm{RH}_i+\beta_8\mathrm{AH}_i+\varepsilon_i$, fitted by OLS on standardised inputs. The five sensors are strongly correlated (pairwise $|r|$ from \SensCorrMin{} to \SensCorrMax; condition number \Kappa), so individual coefficients are unstable even when predictions are good. \emph{Concept 2, the lasso (\lec{16}--\lec{17}).} To ask which inputs are needed we fit $\arg\min\|\mathbf y-\beta_0\mathbf 1-Z\bm\beta\|_2^2+\lambda\|\bm\beta\|_1$ with $\lambda$ from 10-fold CV and the one-standard-error rule. \emph{Concept 3, validation that matches the use (\lec{14}).} A deployed calibration is fitted once and used later, so we fit on hours before 1 November 2004 (\NEarly{} hours) and test on the later months (\NLate). For comparison we also use a random split of the same sizes, which mixes all seasons into training. Plotting the mean prediction error month by month shows drift as a systematic bias.
+
+\paragraph{Analysis 2 (Q3): confidence intervals for hourly means.}
+\emph{Concept 1, the CLT and confidence intervals (\lec{5}, \lec{7}).} For each hour of the day, the mean CO over all weekdays (or weekends) has the 95\% interval $\bar x\pm1.96\,s/\sqrt n$. \emph{Concept 2, a two-sample comparison (\lec{8}).} Weekday and weekend 8 a.m.\ means are compared with Welch's $t=(\bar x_1-\bar x_2)/\sqrt{s_1^2/n_1+s_2^2/n_2}$, which does not assume equal variances.
+
+\section{Results}
+\paragraph{Q1.} The CO sensor S1 alone tracks the reference closely (correlation \CorrSone, Fig.~\ref{fig:p03}a). With all eight inputs, OLS fitted on the early months explains $R^2=\EarlyRsq$ there. Under a random split the errors are \OneRand{} mg/m$^3$ with S1 alone, \FiveRand{} with the five sensors and \AllRand{} with weather added (Table~\ref{tab:p03}). The lasso at the one-SE $\lambda$ keeps \LassoKept{} of the eight inputs, dropping the ozone sensor and absolute humidity, with almost the same test error (\LassoTime{} on the later months).
+
+\paragraph{Q2.} Tested on the months after the calibration period, errors grow to \OneTime{}, \FiveTime{} and \AllTime{} mg/m$^3$, and every model \emph{under}-predicts on average (bias \AllBias{} mg/m$^3$ for the full model). Month-by-month bias (Fig.~\ref{fig:p03}b) is close to zero during the fitting months and turns negative from November, reaching \BiasMax{} mg/m$^3$ in \BiasMonth. The more inputs the model uses, the better it fits the early months and the more its random-split error flatters it.
+
+\begin{table}[t]\centering\small
+\caption{Calibration error (RMSE, mg/m$^3$) for two validation designs. Bias = mean(predicted $-$ true) on the later months.}\label{tab:p03}
+\begin{tabular}{lccc}\toprule Inputs & Random split & Later months & Bias, later months\\\midrule
+S1 (CO sensor) only & \OneRand & \OneTime & \OneBias\\
+All five sensors & \FiveRand & \FiveTime & \FiveBias\\
+Five sensors + weather & \AllRand & \AllTime & \AllBias\\\bottomrule\end{tabular}\end{table}
+\begin{figure}[t]\centering\includegraphics[width=\textwidth]{p03_calibration.pdf}
+\caption{(a) Reference CO against the CO sensor response. (b) Mean error of the full calibration by month; blue months were used for fitting. (c) Mean CO by hour of day with 95\% confidence bands.}\label{fig:p03}\end{figure}
+
+\paragraph{Q3.} On weekdays CO has two peaks, around 8--9 a.m.\ and \PeakHour{}:00 (\PeakCO{} mg/m$^3$), and a minimum at \LowHour{}:00 (\LowCO), the shape of commuter traffic (Fig.~\ref{fig:p03}c); weekends are flatter. At 8 a.m.\ weekdays exceed weekends by \RushDiff{} mg/m$^3$ (95\% CI \RushLo{} to \RushHi; Welch $t=\RushT$).
+
+\section{Interpretation and limitations}
+Regression turns the cheap array into a usable instrument in the months it was calibrated, but the calibration ages: errors grow by about half and become biased within a few months, probably because the sensors drift and because winter conditions (temperature, humidity, gas mixtures) lie outside the calibration months. The practical conclusion is periodic recalibration against a reference. \emph{Validation:} the random split is the wrong test for a deployed sensor; time-ordered validation is the honest one. \emph{Uncertainty:} consecutive hours are strongly dependent, so OLS standard errors and the hourly confidence bands are too narrow; they describe the precision of averages, not of a forecast. \emph{Limits:} one station, one array, one year; complete-case analysis assumes missingness unrelated to concentration; and a linear calibration may miss sensor non-linearity at high concentrations, where the scatter in Fig.~\ref{fig:p03}a widens.
+
+\reprobox{p03}
+\begin{thebibliography}{9}
+\coursebib
+\bibitem[De Vito et~al.(2008)]{devito2008} De Vito, S., Massera, E., Piga, M., Martinotto, L. and Di Francia, G. (2008). On field calibration of an electronic nose for benzene estimation in an urban pollution monitoring scenario. \emph{Sensors and Actuators B: Chemical}, 129(2), 750--757.
+\bibitem[Vito(2016)]{ucidata} Vito, S. (2016). Air Quality [Dataset]. UCI Machine Learning Repository. \url{https://doi.org/10.24432/C59K5F}.
+\end{thebibliography}
+\end{document}

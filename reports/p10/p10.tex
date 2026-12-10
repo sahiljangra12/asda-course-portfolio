@@ -1,0 +1,53 @@
+\input{../preamble.tex}
+\input{numbers.tex}
+\title{\vspace{-1.6cm}\textbf{P10 The Stanford Bunny}\\[2pt]\large What do a mean vector and a covariance matrix capture about a shape?}
+\author{Sahil\\[2pt]\small \course}
+\date{\vspace{-1.1cm}}
+\begin{document}
+\maketitle
+\begin{abstract}\noindent\small
+We treat the \NV{} vertices of the scanned Stanford bunny as a sample from a three-dimensional distribution. Its mean vector and covariance matrix give the bunny's location, size and tilt (eigenvalues \EigOne, \EigTwo, \EigThree{} mm$^2$; the first axis carries \VarShare\% of the variance), but not its shape: only \CovFrontOne\% of vertices fall inside the one-SD ellipse of the front view, against \GaussOne\% for a Gaussian, because the points lie on a hollow surface. The height coordinate is flat and multi-peaked (kurtosis \KurtY), yet means of 20 random vertices already have the SD $\sigma/\sqrt n$ predicted by the CLT (\SdTwenty{} vs \ThTwenty{} mm). The scanner's uneven point density shifts the vertex centroid by \CentShift{} mm from the true surface centroid.
+\end{abstract}
+
+\section{Research question}
+Summaries by mean and covariance are everywhere in statistics, and Lecture 12 draws them as ellipses. A familiar 3-D object makes their strengths and limits visible \citep{turk1994}. We ask:
+\begin{enumerate}
+\item[\textbf{Q1}] What do the mean vector, covariance matrix and its eigenvectors say about the bunny, and how Gaussian is the cloud of points?
+\item[\textbf{Q2}] How do the coordinates' marginal distributions look, and how well do distribution-free bounds describe their tails?
+\item[\textbf{Q3}] How does the average of a random sample of points behave, and does the way points were collected matter?
+\end{enumerate}
+\textbf{What the variables can establish.} The data are a geometric object, not a sample from a population, so ``distribution'' here means the empirical distribution of the vertices. Conclusions about sampling (Q3) are exact statements about drawing vertices from this mesh.
+
+\section{Data}
+\textbf{Source.} Stanford 3D Scanning Repository, Stanford Computer Graphics Laboratory \citep{turk1994,stanford}: the full-resolution reconstruction \texttt{bun\_zipper.ply}, built from ten range scans of a ceramic rabbit. \textbf{Unit of observation:} one vertex of the reconstructed surface, with coordinates $(x,y,z)$, converted from metres to millimetres: $x$ left--right (range \RangeX{} mm), $y$ up (\RangeY{} mm), $z$ front--back (\RangeZ{} mm). The mesh also has \NF{} triangles (surface area \Area{} cm$^2$), used only to compute surface-weighted quantities. \textbf{Missing or unusual data.} None missing. The reconstruction has small holes at the base where the figurine stood. Vertices are denser where the surface is more detailed (ears, face), so a random vertex is \emph{not} a uniformly random point on the surface; we quantify this by comparing with area-weighted sampling.
+
+\section{Concepts and approach}
+\paragraph{Analysis 1 (Q1): multivariate moments and ellipses (\lec{12}).}
+Sample mean $\hat{\bm\mu}=\frac1n\sum\mathbf x_i$ and covariance $\hat\Sigma=\frac1n\sum(\mathbf x_i-\hat{\bm\mu})(\mathbf x_i-\hat{\bm\mu})^T$. Its eigen-decomposition $\hat\Sigma=U\Lambda U^T$ gives principal axes (columns of $U$) and variances along them ($\Lambda$). For a 2-D view with covariance $\Sigma_2$, the $k$-SD ellipse is $\{\mathbf x:(\mathbf x-\bm\mu)^T\Sigma_2^{-1}(\mathbf x-\bm\mu)\le k^2\}$; under a bivariate Gaussian it contains probability $1-e^{-k^2/2}$ (\GaussOne\% for $k=1$, \GaussTwo\% for $k=2$). Comparing the observed share inside is a simple check of Gaussianity.
+
+\paragraph{Analysis 2 (Q2): marginals and Chebyshev (\lec{4}, \lec{6}).}
+Histograms of each coordinate against $\mathcal N(\hat\mu,\hat\sigma^2)$, standardised skewness $E[Z^3]$ and kurtosis $E[Z^4]$ (3 for a Gaussian), and Chebyshev's bound $P(|Z|\ge2)\le1/4$, true for every distribution.
+
+\paragraph{Analysis 3 (Q3): sampling, the CLT and design (\lec{4}--\lec{5}).}
+Draw $n$ vertices independently with replacement, average their heights, repeat 5,000 times. The CLT says $\bar Y_n\approx\mathcal N(\mu,\sigma^2/n)$ whatever the shape of the population. We compare the simulated SD with $\sigma/\sqrt n$, and repeat with points drawn uniformly on the surface (triangles chosen with probability proportional to area) to see the effect of the sampling design on the mean.
+
+\section{Results}
+\paragraph{Q1.} The mean vector is $(\MuX,\MuY,\MuZ)$ mm and the SDs are \SdX, \SdY{} and \SdZ{} mm. $x$ and $y$ are negatively correlated ($r=\RXY$): the head and ears rise on one side of the body, giving the ellipse its tilt (Fig.~\ref{fig:p10}a). The eigenvalues \EigOne, \EigTwo{} and \EigThree{} mm$^2$ say the bunny is elongated along one diagonal axis (\VarShare\% of total variance) and thinnest front to back. The Gaussian check fails clearly: in the front view only \CovFrontOne\% of vertices lie inside the one-SD ellipse (Gaussian: \GaussOne\%) but \CovFrontTwo\% inside the two-SD ellipse (Gaussian: \GaussTwo\%). Points on a hollow surface avoid the centre and pile up near the outline.
+
+\paragraph{Q2.} Height (Fig.~\ref{fig:p10}b) is flat and lumpy rather than bell-shaped: a spike at the base, the body, then the head and ears; skewness \SkewY, kurtosis \KurtY{} (light tails). Only \TwoSdY\% of vertices lie more than two SDs from the mean height, far below Chebyshev's guarantee of at most \ChebTwo\%: the bound holds but is loose.
+
+\begin{figure}[t]\centering\includegraphics[width=\textwidth]{p10_shape.pdf}
+\caption{(a) Front view of 4,000 vertices with the 1-SD (solid) and 2-SD (dashed) ellipses of the covariance matrix and its principal axes. (b) Height of all vertices against the fitted Gaussian. (c) Mean height of $n$ random vertices, 5,000 repetitions.}\label{fig:p10}\end{figure}
+
+\paragraph{Q3.} A single vertex's height has the lumpy distribution of panel (b); the mean of 5 is already unimodal and the mean of 20 is close to Gaussian (Fig.~\ref{fig:p10}c; skewness \SkewOne{} for $n=1$, \SkewTwenty{} for $n=20$). Its SD over repetitions is \SdTwenty{} mm against the CLT's $\sigma/\sqrt{20}=\ThTwenty$ mm. Design matters for the \emph{target}: means of 20 vertices centre on \VertMeanTwenty{} mm, means of 20 surface-uniform points on \SurfMeanTwenty{} mm, because the scanner sampled the detailed head more densely. The two centroids differ by \CentShift{} mm in 3-D.
+
+\section{Interpretation and limitations}
+Mean and covariance compress 107,841 numbers into nine and describe where the bunny is, how big it is in each direction and how it is tilted; they say nothing about ears. A Gaussian with the same first two moments would put most mass in the middle, where the bunny has none. Averages, by contrast, behave as the CLT predicts even for this very non-Gaussian shape, but they estimate the mean of whatever was sampled: the vertex mean is the mean of the scanner's sampling, not of the surface. \emph{Limits:} vertices are not independent random draws (they come from a mesh), so the CLT statements concern our own resampling of them; the reconstruction has small holes; and summary statistics depend on the coordinate frame only through location and rotation, which the eigenvectors capture.
+
+\reprobox{p10}
+\begin{thebibliography}{9}
+\coursebib
+\bibitem[Stanford(2026)]{stanford} Stanford Computer Graphics Laboratory. The Stanford 3D Scanning Repository. \url{https://graphics.stanford.edu/data/3Dscanrep/}, accessed 10 December 2026.
+\bibitem[Turk and Levoy(1994)]{turk1994} Turk, G. and Levoy, M. (1994). Zippered polygon meshes from range images. In \emph{Proceedings of SIGGRAPH '94}, 311--318.
+\end{thebibliography}
+\end{document}

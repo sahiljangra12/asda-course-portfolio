@@ -376,26 +376,27 @@
   /* ---------- Lecture 17: regularisation as model selection ---------- */
   const heat = p => { const a = [57, 135, 229], b = [217, 89, 38], t = Math.max(0, Math.min(1, p)); return `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(",")})`; };
   const LZ = (() => { const X = D.diabetes.X, sc = ML.scaler(X, S.range(0, X.length - 1)); return X.map(sc.apply); })(), LY = D.diabetes.y;
-  const LGRID = { lasso: S.linspace(-1.5, 1.7, 33), ridge: S.linspace(-1, 4, 33) }, LPATH = {};
-  const lpath = kind => LPATH[kind] || (LPATH[kind] = (() => { let warm = null; return LGRID[kind].map(e => { const m = kind === "lasso" ? ML.lasso(LZ, LY, 10 ** e, warm) : ML.ridge(LZ, LY, 10 ** e); warm = m.beta; return { e, beta: m.beta }; }); })());
-  const LCV = {}; const lcv = kind => LCV[kind] || (LCV[kind] = ML.cvPath(D.diabetes.X, LY, kind, LGRID[kind].map(e => 10 ** e), 5, 2026));
+  const NL2 = 2 * LY.length, toInt = (kind, lam) => kind === "lasso" ? lam / NL2 : lam;   /* lecture scale RSS + λ‖β‖₁ ↔ coordinate-descent scale (1/2n)RSS + λ‖β‖₁ */
+  const LGRID = { lasso: S.linspace(1.4, 4.6, 33), ridge: S.linspace(-1, 4, 33) }, LPATH = {};
+  const lpath = kind => LPATH[kind] || (LPATH[kind] = (() => { let warm = null; return LGRID[kind].map(e => { const m = kind === "lasso" ? ML.lasso(LZ, LY, toInt(kind, 10 ** e), warm) : ML.ridge(LZ, LY, 10 ** e); warm = m.beta; return { e, beta: m.beta }; }); })());
+  const LCV = {}; const lcv = kind => LCV[kind] || (LCV[kind] = ML.cvPath(D.diabetes.X, LY, kind, LGRID[kind].map(e => toInt(kind, 10 ** e)), 5, 2026).map((d, i) => ({ ...d, lam: 10 ** LGRID[kind][i] })));
   LABS.push({
     id: "lasso", group: "Model selection", title: "Ridge or lasso? Paths, sparsity and the diamond", from: "Lectures 16 and 17",
     intro: "The same 442 diabetes patients and ten standardised predictors, fitted along a whole path of penalties. Ridge shrinks every coefficient smoothly; the lasso sets them to exactly zero one by one. The right-hand picture shows why, with two predictors.",
-    state: { kind: "lasso", e: 0.3 },
+    state: { kind: "lasso", e: 3.2 },
     controls: [
       { type: "select", key: "kind", label: "Penalty", options: [["lasso", "Lasso, L1: λ‖β‖₁"], ["ridge", "Ridge, L2: λ‖β‖₂²"]] },
-      { type: "range", key: "e", label: "log₁₀ λ", min: -1.5, max: 4, step: 0.1, fmt: v => f(v, 1) }
+      { type: "range", key: "e", label: "log₁₀ λ (penalty on RSS + λ·g(β))", min: -1, max: 4.6, step: 0.1, fmt: v => f(v, 1) }
     ],
     view(s) {
       const kind = s.kind, g = LGRID[kind], e = Math.max(g[0], Math.min(g[g.length - 1], s.e)), lam = 10 ** e, path = lpath(kind), cv = lcv(kind);
-      const m = kind === "lasso" ? ML.lasso(LZ, LY, lam) : ML.ridge(LZ, LY, lam), act = m.beta.filter(b => Math.abs(b) > 1e-8).length, best = cv.reduce((a, b) => b.mse < a.mse ? b : a);
-      const oneSE = cv.filter(d => d.mse <= best.mse + best.se).reduce((a, b) => b.lam > a.lam ? b : a), here = ML.cvPath(D.diabetes.X, LY, kind, [lam], 5, 2026)[0];
+      const m = kind === "lasso" ? ML.lasso(LZ, LY, toInt(kind, lam)) : ML.ridge(LZ, LY, lam), act = m.beta.filter(b => Math.abs(b) > 1e-8).length, best = cv.reduce((a, b) => b.mse < a.mse ? b : a);
+      const oneSE = cv.filter(d => d.mse <= best.mse + best.se).reduce((a, b) => b.lam > a.lam ? b : a), here = ML.cvPath(D.diabetes.X, LY, kind, [toInt(kind, lam)], 5, 2026)[0];
       const pal = [C.blue, C.orange, C.aqua, "#c9a227", "#b06ad9", "#e07aa8", "#6cc3d5", "#9aa4b1", "#ffffff", "#7fbf5a"];
       const lines = DC.map((c, j) => ({ type: "line", data: path.map(p => ({ x: p.e, y: p.beta[j] })), color: pal[j], width: 1.8, tip: d => `<b>${c}</b> at log₁₀ λ = ${f(d.x, 1)}: ${f(d.y, 1)}` }));
       /* Two-predictor geometry: bmi and s5, standardised. */
       const j1 = DC.indexOf("bmi"), j2 = DC.indexOf("s5"), Z2 = LZ.map(r => [r[j1], r[j2]]), n = Z2.length, G = [[0, 0], [0, 0]]; Z2.forEach(z => { G[0][0] += z[0] * z[0]; G[0][1] += z[0] * z[1]; G[1][1] += z[1] * z[1]; }); G[1][0] = G[0][1];
-      const m2o = ML.ridge(Z2, LY, 1e-9).beta, lam2 = kind === "lasso" ? lam : lam, m2 = kind === "lasso" ? ML.lasso(Z2, LY, lam2).beta : ML.ridge(Z2, LY, lam2).beta;
+      const m2o = ML.ridge(Z2, LY, 1e-9).beta, lam2 = kind === "lasso" ? lam : lam, m2 = kind === "lasso" ? ML.lasso(Z2, LY, toInt(kind, lam2)).beta : ML.ridge(Z2, LY, lam2).beta;
       const q = b => { const d = [b[0] - m2o[0], b[1] - m2o[1]]; return d[0] * (G[0][0] * d[0] + G[0][1] * d[1]) + d[1] * (G[1][0] * d[0] + G[1][1] * d[1]); };
       const tr = G[0][0] + G[1][1], det = G[0][0] * G[1][1] - G[0][1] ** 2, l1 = tr / 2 + Math.sqrt(tr * tr / 4 - det), l2 = tr / 2 - Math.sqrt(tr * tr / 4 - det), ang = Math.atan2(l1 - G[0][0], G[0][1]);
       const ell = c => S.linspace(0, 2 * Math.PI, 120).map(t => { const a = Math.sqrt(c / l1) * Math.cos(t), b = Math.sqrt(c / l2) * Math.sin(t); return { x: m2o[0] + a * Math.cos(ang) - b * Math.sin(ang), y: m2o[1] + a * Math.sin(ang) + b * Math.cos(ang) }; });
@@ -403,7 +404,7 @@
       const ball = kind === "lasso" ? [{ x: t1, y: 0 }, { x: 0, y: t1 }, { x: -t1, y: 0 }, { x: 0, y: -t1 }, { x: t1, y: 0 }] : S.linspace(0, 2 * Math.PI, 100).map(t => ({ x: t2 * Math.cos(t), y: t2 * Math.sin(t) }));
       const R = Math.max(Math.abs(m2o[0]), Math.abs(m2o[1]), kind === "lasso" ? t1 : t2) * 1.15;
       return {
-        tiles: [{ k: "λ", v: Number(lam.toPrecision(3)).toString(), s: kind === "lasso" ? "objective (1/2n)RSS + λ‖β‖₁" : "objective RSS + λ‖β‖₂²" }, { k: "Active predictors s(λ)", v: `${act} of 10`, s: kind === "lasso" ? "coefficients not exactly 0" : "ridge never reaches exactly 0" }, { k: "5-fold CV RMSE here", v: f(Math.sqrt(here.mse), 2) }, { k: "λ with lowest CV error", v: Number(best.lam.toPrecision(3)).toString(), s: `RMSE ${f(Math.sqrt(best.mse), 2)}` }, { k: "One-standard-error λ", v: Number(oneSE.lam.toPrecision(3)).toString(), s: "largest λ within 1 SE of the best" }],
+        tiles: [{ k: "λ", v: Number(lam.toPrecision(3)).toString(), s: kind === "lasso" ? "objective RSS + λ‖β‖₁" : "objective RSS + λ‖β‖₂²" }, { k: "Active predictors s(λ)", v: `${act} of 10`, s: kind === "lasso" ? "coefficients not exactly 0" : "ridge never reaches exactly 0" }, { k: "5-fold CV RMSE here", v: f(Math.sqrt(here.mse), 2) }, { k: "λ with lowest CV error", v: Number(best.lam.toPrecision(3)).toString(), s: `RMSE ${f(Math.sqrt(best.mse), 2)}` }, { k: "One-standard-error λ", v: Number(oneSE.lam.toPrecision(3)).toString(), s: "largest λ within 1 SE of the best" }],
         charts: [
           { title: `${kind === "lasso" ? "Lasso" : "Ridge"} coefficient paths`, sub: "Each line is one standardised predictor; the dashed line is your λ.", spec: { h: 340, x: { label: "log₁₀ λ", domain: [g[0], g[g.length - 1]] }, y: { label: "Coefficient (per SD)" }, layers: [{ type: "hline", y: 0, color: C.muted, dash: "" }, ...lines, { type: "vline", x: e, color: C.ink }], legend: DC.map((c, j) => ({ label: c, color: pal[j], kind: "line" })) } },
           { title: "Why the lasso hits zero", sub: "Two predictors (bmi, s5). Solid ellipse: equal-RSS contour through the penalised solution; dashed: larger contours reaching the axes. Shape: the constraint region of the same size.", spec: { h: 340, equal: true, x: { label: "β bmi", domain: [-R, R] }, y: { label: "β s5" }, layers: [{ type: "hline", y: 0, color: C.muted, dash: "" }, { type: "vline", x: 0, color: C.muted, dash: "" }, { type: "path", data: ball, color: C.orange, closed: true, fill: C.orange, width: 2 }, { type: "path", data: ell(c0), color: C.ink, closed: true, width: 1.5 }, { type: "path", data: ell(Math.min(q([m2o[0], 0]), q([0, m2o[1]]))), color: C.muted, closed: true, dash: "4 4" }, { type: "path", data: ell(Math.max(q([m2o[0], 0]), q([0, m2o[1]]))), color: C.muted, closed: true, dash: "4 4" }, { type: "dots", data: [{ x: m2o[0], y: m2o[1] }], color: C.ink, r: 5, opacity: 1, tip: () => `Least squares: (${f(m2o[0], 1)}, ${f(m2o[1], 1)})` }, { type: "dots", data: [{ x: m2[0], y: m2[1] }], color: C.orange, r: 6, opacity: 1, tip: () => `${kind}: (${f(m2[0], 1)}, ${f(m2[1], 1)})` }], legend: [{ label: kind === "lasso" ? "L1 diamond" : "L2 circle", color: C.orange, kind: "line" }, { label: "RSS contours", color: C.ink, kind: "line" }] } },

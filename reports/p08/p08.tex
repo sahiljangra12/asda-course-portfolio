@@ -1,0 +1,54 @@
+\input{../preamble.tex}
+\input{numbers.tex}
+\title{\vspace{-1.6cm}\textbf{P08 Handwritten Digits}\\[2pt]\large Can one linear decision rule tell two handwritten digits apart?}
+\author{Sahil\\[2pt]\small \course}
+\date{\vspace{-1.1cm}}
+\begin{document}
+\maketitle
+\begin{abstract}\noindent\small
+Each of \NImg{} handwritten digits is an $8\times8$ grid of ink counts, a point in 64 dimensions. For every one of the 45 pairs of digits we fit a single logistic-regression unit (one neuron) with a ridge penalty chosen by cross-validation and test it on held-out images. A straight-line (hyperplane) rule separates \NPerfect{} pairs perfectly on the test set and averages \MeanAcc\% accuracy; the hardest pairs are \WorstOne{} (\WorstAccOne\%), \WorstTwo{} and \WorstThree. Ten such units used together classify all ten digits with \OVRAcc\% accuracy. The distance between class mean images is only loosely related to difficulty (correlation \CorrDistAcc), because what matters is overlap across all 64 dimensions, not the means alone.
+\end{abstract}
+
+\section{Research question}
+Reading digits (postcodes, cheques) was one of the first practical uses of statistical classification. Lecture 18 shows that logistic regression is a single neuron whose decision boundary is a hyperplane. We ask:
+\begin{enumerate}
+\item[\textbf{Q1}] How different are the average images of the ten digits?
+\item[\textbf{Q2}] For each pair of digits, how accurately can one logistic unit with a linear boundary separate them on images it has not seen, and which pairs are hardest?
+\item[\textbf{Q3}] What role does the ridge penalty play, and how far do linear units go for all ten digits?
+\end{enumerate}
+\textbf{What the variables can establish.} The data support statements about prediction accuracy for images like these (one set of writers, scanned and normalised the same way). Pixel weights show which ink the rule uses, not how people recognise digits.
+
+\section{Data}
+\textbf{Source.} Optical Recognition of Handwritten Digits \citep{alpaydin1998,ucidata}, the copy distributed with scikit-learn \citep{sklearn}. \textbf{Unit of observation:} one image of one digit. \textbf{Variables:} 64 pixel values, each the number of inked cells (0--16) in a $4\times4$ block of the original $32\times32$ bitmap, and the true digit. Classes are balanced (\PerMin--\PerMax{} images per digit). \textbf{Missing or unusual data.} None missing. \ConstPix{} pixels are blank in every image (the grid's corners and edge) and carry no information; they are kept, since the penalty handles them. Pixels are divided by 16 to lie in $[0,1]$. A stratified 25\% of images (\NTest) is held out as the test set before any fitting.
+
+\section{Concepts and approach}
+\paragraph{Analysis 1 (Q1): mean vectors (\lec{12}).} Each digit's mean image $\bar{\mathbf x}_k\in\mathbb R^{64}$ and the Euclidean distances $\|\bar{\mathbf x}_a-\bar{\mathbf x}_b\|$ between them.
+
+\paragraph{Analysis 2 (Q2--Q3): logistic regression with a ridge penalty.}
+\emph{Concept 1, logistic regression (\lec{18}).} For digits $a$ (label 0) and $b$ (label 1),
+\begin{equation}
+P(Y=1\mid\mathbf x)=\sigma(\beta_0+\mathbf x^T\bm\beta),\qquad \sigma(\eta)=\frac1{1+e^{-\eta}},
+\end{equation}
+so the predicted label switches where $\beta_0+\mathbf x^T\bm\beta=0$: a hyperplane in 64 dimensions. In words: add up ink $\times$ weight over the pixels, add $\beta_0$, and compare with zero. The Bernoulli likelihood gives the cross-entropy loss $-\sum_i[y_i\log\pi_i+(1-y_i)\log(1-\pi_i)]$. \emph{Concept 2, the ridge penalty as a prior (\lec{17}).} We maximise $\ell(\bm\beta)-\frac\lambda2\|\bm\beta\|_2^2$ by Newton--Raphson; this is the MAP estimate under independent $\mathcal N(0,1/\lambda)$ priors on the weights. When two classes can be separated perfectly the unpenalised MLE does not exist (the weights grow without bound), so a penalty is needed for a finite, stable answer. \emph{Concept 3, cross-validation (\lec{14}).} For each pair, $\lambda\in\{0.01,0.1,1,10,100\}$ is chosen by 5-fold CV on held-out cross-entropy within the training images; accuracy and AUC are then measured once on the test set. Finally, ten one-versus-rest units (digit $k$ against all others) are combined by taking the largest score, a ten-neuron output layer.
+
+\section{Results}
+\paragraph{Q1.} The mean images are recognisable digits (Fig.~\ref{fig:p08}a). Some pairs have very different means (0 and 1), others share most strokes (3, 5, 8, 9).
+
+\paragraph{Q2.} A single linear unit is remarkably good: \NPerfect{} of 45 pairs are classified without a test error and the average test accuracy is \MeanAcc\% (Fig.~\ref{fig:p08}b). The hardest pairs are \WorstOne{} (\WorstAccOne\%), \WorstTwo{} (\WorstAccTwo\%) and \WorstThree{} (\WorstAccThree\%), digits that share the right-hand curves. The weight image for \WorstOne{} (Fig.~\ref{fig:p08}c) puts its largest weights on the left-hand pixels where an 8 closes its loops and a 3 is open. Mean-image distance is only loosely related to accuracy (correlation \CorrDistAcc): two digits can have close means yet be separable through combinations of pixels.
+
+\begin{figure}[t]\centering\includegraphics[width=\textwidth]{p08_pairs.pdf}
+\caption{(a) Mean image of each digit. (b) Test accuracy of the logistic unit for each pair (colour scale 90--100\%). (c) Fitted pixel weights for the hardest pair; red pixels push toward the second digit.}\label{fig:p08}\end{figure}
+
+\paragraph{Q3.} Cross-validation most often picks the smallest penalty tried ($\lambda=\LamCommon$), because the classes are nearly separable and little shrinkage is needed for accuracy; but with an essentially zero penalty the weight vector is a median \WRatio{} times longer: with separable classes the likelihood keeps rising as the weights grow, so the unpenalised fit is unstable and depends on when the algorithm stops. Ten one-versus-rest units classify all ten digits with \OVRAcc\% test accuracy.
+
+\section{Interpretation and limitations}
+For these small, centred, normalised images, digits are almost linearly separable two at a time: one neuron is enough for most pairs, and hidden layers (Lecture 18) are needed only for the last few percent. \emph{Uncertainty:} each pair is tested on only about 90 images, so one error moves accuracy by about one point; differences between near-perfect pairs are not meaningful. \emph{Validation:} the test set was set aside before any fitting and $\lambda$ was chosen inside the training set. \emph{Limits:} the images come from a limited set of writers and are heavily down-sampled; a linear rule would degrade on shifted, rotated or differently scaled digits, which a hyperplane in pixel space cannot accommodate; and one-versus-rest scores are not calibrated probabilities.
+
+\reprobox{p08}
+\begin{thebibliography}{9}
+\bibitem[Alpaydin and Kaynak(1998)]{alpaydin1998} Alpaydin, E. and Kaynak, C. (1998). Cascading classifiers. \emph{Kybernetika}, 34(4), 369--374.
+\bibitem[Alpaydin and Kaynak(1998b)]{ucidata} Alpaydin, E. and Kaynak, C. (1998). Optical Recognition of Handwritten Digits [Dataset]. UCI Machine Learning Repository. \url{https://doi.org/10.24432/C50P49}.
+\coursebib
+\bibitem[Pedregosa et~al.(2011)]{sklearn} Pedregosa, F. et al. (2011). Scikit-learn: machine learning in Python. \emph{Journal of Machine Learning Research}, 12, 2825--2830.
+\end{thebibliography}
+\end{document}

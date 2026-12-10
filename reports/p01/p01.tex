@@ -1,0 +1,68 @@
+\input{../preamble.tex}
+\input{numbers.tex}
+\title{\vspace{-1.6cm}\textbf{P01 Concrete Compressive Strength}\\[2pt]\large Abrams' law on the log scale, and predicting mixtures never seen in fitting}
+\author{Sahil\\[2pt]\small \course}
+\date{\vspace{-1.1cm}}
+\begin{document}
+\maketitle
+\begin{abstract}\noindent\small
+Using \NObs{} laboratory tests of \NMix{} concrete recipes, a five-term linear model for log strength (water--binder ratio, curing age and the two cement substitutes) explains $R^2=\AbrFitRsq$ of the variation in log strength. Each 0.1 increase in the water--binder ratio lowers strength by \PctTenth\% (95\% CI from a bootstrap over whole mixtures: slope \BootLo{} to \BootHi). On \NTest{} tests of mixtures held out entirely, this interpretable model predicts with RMSE \AbrRMSE{} MPa, close to a regularised 44-term quadratic model (\LasRMSE--\RidRMSE{} MPa) and better than a linear model in the raw ingredients (\LinRMSE{} MPa).
+\end{abstract}
+
+\section{Research question}
+Concrete is specified by recipe, and engineers need its compressive strength before it is poured. \citet{abrams1918} found that strength falls roughly exponentially with the ratio of water to cement; modern mixes replace part of the cement with blast-furnace slag or fly ash, so we use the water--binder ratio $r=\text{water}/(\text{cement}+\text{slag}+\text{fly ash})$. We ask:
+\begin{enumerate}
+\item[\textbf{Q1}] How much of the variation in strength do the water--binder ratio and curing age explain, and how large is the water effect?
+\item[\textbf{Q2}] How accurately can the recipe predict the strength of a mixture that was never used to fit the model, and does a flexible model beat the five-term law?
+\end{enumerate}
+\textbf{What the variables can establish.} The recipes were collected from several laboratories, not assigned at random, so coefficients describe associations across recipes under the conditions tested, not the effect of changing one ingredient in a given mix. Prediction is supported for recipes resembling those in the data (strength \StrMin--\StrMax{} MPa, $r$ from \WBmin{} to \WBmax).
+
+\section{Data}
+\textbf{Source.} UCI \emph{Concrete Compressive Strength} \citep{yeh1998,ucidata}. \textbf{Unit of observation:} one compression test of one cylinder. \textbf{Variables:} seven ingredient amounts in kg per m$^3$ of concrete (cement, slag, fly ash, water, superplasticizer, coarse and fine aggregate), age at test in days (1--365) and compressive strength $f$ in MPa. \textbf{Missing or unusual data.} There are no missing values. The \NObs{} tests come from only \NMix{} distinct recipes: \NMulti{} recipes were tested at several ages and \NDup{} rows are exact repeats (replicate cylinders, kept as genuine tests). Tests of one recipe are not independent, so (i) the test set holds out \emph{whole} recipes (about 20\%; \NTrain{} training and \NTest{} test rows), (ii) cross-validation folds are formed from whole recipes, and (iii) the bootstrap resamples whole recipes. Age is heavily concentrated at 28 days (\NAgeTwentyEight{} tests), the industry standard.
+
+\section{Concepts and approach}
+\paragraph{Analysis 1 (Q1): transformation, least squares and diagnostics.}
+\emph{Concept 1, transformation (\lec{6}).} Abrams' law $f=A\,e^{-kr}$ becomes linear after taking logs, and the spread of strength grows with its level; on the log scale the model is additive and the errors closer to constant variance. \emph{Concept 2, multiple regression (\lec{12}--\lec{13}).} With $Y_i=\log f_i$, $\ell_i=\log(t_i/28)$ and slag and fly-ash shares $s_i,a_i$ of the binder,
+\begin{equation}
+Y_i=\beta_0+\beta_1 r_i+\beta_2\ell_i+\beta_3\ell_i^2+\beta_4 s_i+\beta_5 a_i+\varepsilon_i,\qquad \hat{\bm\beta}=(X^TX)^{-1}X^T\mathbf y,
+\end{equation}
+with standard errors from $\hat\sigma^2(X^TX)^{-1}$, $\hat\sigma^2=\mathrm{RSS}/(n-6)$. In words: each coefficient is the change in log strength for one unit of its variable, holding the others fixed, and $1-e^{0.1\beta_1}$ is the percentage loss of strength per 0.1 of water--binder ratio. We check residuals against fitted values, a normal Q--Q plot, leverage $h_{ii}$ (the diagonal of $H=X(X^TX)^{-1}X^T$) and Cook's distance. \emph{Concept 3, the bootstrap (\lec{9}).} The OLS standard error assumes independent errors, but tests of one recipe share a batch. Resampling whole recipes with replacement ($B=2000$) and refitting gives a standard error and percentile interval that respect this grouping.
+
+\paragraph{Analysis 2 (Q2): generalisation.}
+\emph{Concept 1, held-out validation and grouped $K$-fold CV (\lec{14}).} The test recipes are never used for fitting or tuning; $\lambda$ is chosen by 10-fold CV on the training recipes, $\mathrm{CV}=\frac1n\sum_k\sum_{i\in F_k}(y_i-\hat y_i^{(-k)})^2$. \emph{Concept 2, polynomial features and the bias--variance trade-off (\lec{14}).} Expanding the seven amounts and $\ell$ into all squares and pairwise products gives \PQuad{} features, flexible but strongly collinear ($\kappa(Z^TZ)=\KappaQuad$). \emph{Concept 3, ridge and lasso (\lec{16}--\lec{17}).} On standardised features $Z$,
+\begin{equation}
+\hat{\bm\beta}_\lambda=\arg\min_{\beta_0,\bm\beta}\;\|\mathbf y-\beta_0\mathbf 1-Z\bm\beta\|_2^2+\lambda\,g(\bm\beta),\quad g=\|\bm\beta\|_2^2\ \text{(ridge)},\ g=\|\bm\beta\|_1\ \text{(lasso)},
+\end{equation}
+i.e.\ ``fit the data, but pay $\lambda$ for large coefficients''. Ridge has the closed form $(Z^TZ+\lambda I)^{-1}Z^T\mathbf y$; the lasso is solved by coordinate descent with soft-thresholding. For the lasso we use the one-standard-error rule, the largest $\lambda$ whose CV error is within one SE of the minimum, to prefer a simpler model.
+
+\section{Results}
+\paragraph{Q1.} On the raw MPa scale (Fig.~\ref{fig:diag}a) residuals curve with the fitted value and \NNeg{} training tests get a negative predicted strength; on the log scale (b) the curvature disappears and the Q--Q plot (c) is close to a straight line except for a heavier lower tail from very young tests. No test is influential (max Cook's $D=\MaxCook$, max leverage \MaxLev). The fitted law explains $R^2=\AbrFitRsq$ of the variation in log strength. The water--binder slope is $\hat\beta_1=\BWB$ (SE \SeWB, 95\% CI \CiWBlo{} to \CiWBhi): each 0.1 increase in $r$ lowers strength by \PctTenth\%. Relative to 28 days, concrete is \GainSeven\% weaker at 7 days and \Gain\% stronger at 90 days (Fig.~\ref{fig:abr}a). Resampling whole recipes widens the slope's standard error from \SeWB{} to \BootSE{} (\SeRatio$\times$), giving the interval \BootLo{} to \BootHi{} (Fig.~\ref{fig:abr}b); the conclusion is unchanged. At a fixed water--binder ratio, larger slag ($\hat\beta_4=\BSlag$, SE \SeSlag) and fly-ash ($\hat\beta_5=\BAsh$, SE \SeAsh) shares go with lower strength across these tests, many of which are young.
+
+\begin{figure}[t]\centering\includegraphics[width=\textwidth]{p01_diagnostics.pdf}
+\caption{Diagnostics on the training recipes. (a) OLS on raw MPa; (b) OLS on log strength; (c) normal Q--Q plot of studentized residuals of the log model.}\label{fig:diag}\end{figure}
+\begin{figure}[t]\centering\includegraphics[width=.92\textwidth]{p01_abrams.pdf}
+\caption{(a) Fitted law (lines) and all-cement tests (points) at four ages. (b) Bootstrap distribution of the water--binder slope over 2000 resamples of whole recipes; dashed: 95\% percentile interval.}\label{fig:abr}\end{figure}
+
+\paragraph{Q2.} Table~\ref{tab:p01} compares models on the \NTest{} held-out tests. The five-term law predicts with RMSE \AbrRMSE{} MPa (mean absolute percentage error \AbrMAPE\%). The linear model in the eight raw inputs is worse (\LinRMSE{} MPa), because it cannot bend with age. The \PQuad-term quadratic model with ridge ($\lambda=\LamRidge$) or lasso (one-SE $\lambda=\LamLasso$, keeping \LassoKept{} of \PQuad{} terms) is best, but only by about 0.4 MPa (Fig.~\ref{fig:pred}).
+
+\begin{table}[t]\centering\small
+\caption{Held-out recipes (\NTest{} tests). RMSE in MPa; MAPE = mean absolute percentage error.}\label{tab:p01}
+\begin{tabular}{lccc}\toprule Model & Test RMSE & MAPE (\%) & Test $R^2$\\\midrule
+Abrams' law on log scale (5 terms) & \AbrRMSE & \AbrMAPE & \AbrRsq\\
+Linear in 8 raw inputs & \LinRMSE & \LinMAPE & \LinRsq\\
+Quadratic, ridge (\PQuad{} terms) & \RidRMSE & \RidMAPE & \RidRsq\\
+Quadratic, lasso, one-SE rule & \LasRMSE & \LasMAPE & \LasRsq\\\bottomrule\end{tabular}\end{table}
+\begin{figure}[t]\centering\includegraphics[width=.92\textwidth]{p01_prediction.pdf}
+\caption{(a) Grouped 10-fold CV error of the lasso ($\pm1$ SE). (b) Predicted vs measured strength for the held-out recipes.}\label{fig:pred}\end{figure}
+
+\section{Interpretation and limitations}
+The water--binder ratio and age, two numbers an engineer controls, carry most of the information: a five-term model is within half a megapascal of a 44-term black box on new recipes, and its coefficients have a physical meaning. The remaining error ($\approx$\AbrMAPE\%) is large for structural design, which is why real specifications rely on test cylinders. \emph{Uncertainty:} intervals that ignore the grouping of tests by recipe are too narrow; the recipe bootstrap fixes this for the main slope. \emph{Validation:} the test set and folds hold out whole recipes, so the errors reflect genuinely new mixtures rather than the same mix at a different age. \emph{Limits of inference:} the recipes are observational, so the slag and fly-ash coefficients mix their true effect with whatever else differs between laboratories and with age (these binders harden slowly); a designed experiment would be needed for causal claims. The quadratic-in-$\log t$ age curve is a convenient approximation that we do not extrapolate beyond one year.
+
+\reprobox{p01}
+\begin{thebibliography}{9}
+\bibitem[Abrams(1918)]{abrams1918} Abrams, D.~A. (1918). \emph{Design of Concrete Mixtures}. Bulletin 1, Structural Materials Research Laboratory, Lewis Institute, Chicago.
+\coursebib
+\bibitem[Yeh(1998)]{yeh1998} Yeh, I.-C. (1998). Modeling of strength of high-performance concrete using artificial neural networks. \emph{Cement and Concrete Research}, 28(12), 1797--1808.
+\bibitem[Yeh(2007)]{ucidata} Yeh, I.-C. (2007). Concrete Compressive Strength [Dataset]. UCI Machine Learning Repository. \url{https://doi.org/10.24432/C5PK67}.
+\end{thebibliography}
+\end{document}

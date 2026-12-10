@@ -1,0 +1,53 @@
+\input{../preamble.tex}
+\input{numbers.tex}
+\title{\vspace{-1.6cm}\textbf{P05 Online Retail Transactions}\\[2pt]\large How big is an order, how well can the average be estimated, and are orders Poisson?}
+\author{Sahil\\[2pt]\small \course}
+\date{\vspace{-1.1cm}}
+\begin{document}
+\maketitle
+\begin{abstract}\noindent\small
+A UK online gift shop's \NLines{} invoice lines over one year form \NInv{} orders. Order value is extremely skewed: the mean (\pounds\Mean) is far above the median (\pounds\Median), the largest 1\% of orders carry \TopOne\% of revenue, and skewness is \Skew. On a log scale a log-normal fitted by maximum likelihood describes the bulk well (typical order \pounds\Geo). Means of 100 orders are still clearly skewed (skewness \SkewHundred), so CLT-based intervals need care; a bootstrap gives overseas orders \pounds\BootLo--\BootHi{} larger on average than UK orders. Daily order counts are far from Poisson: their variance is \Disp{} times their mean.
+\end{abstract}
+
+\section{Research question}
+For a small online retailer the average order value drives forecasts and marketing budgets, and the number of orders per day drives staffing. Both are usually summarised by a mean with an interval that assumes the CLT, or a Poisson model for counts. We ask:
+\begin{enumerate}
+\item[\textbf{Q1}] What does the distribution of order values look like, and does a log-normal model describe it?
+\item[\textbf{Q2}] How reliable are CLT intervals for the average order when a few orders are huge, and how do UK and overseas orders differ?
+\item[\textbf{Q3}] Do orders arrive like a Poisson process, with daily variance equal to the mean?
+\end{enumerate}
+\textbf{What the variables can establish.} The data are a complete record of one shop's transactions, so they describe this shop in 2010--11 exactly; differences between countries are descriptive (customer mix, wholesale buyers), not effects of location.
+
+\section{Data}
+\textbf{Source.} UCI \emph{Online Retail} \citep{chen2012,ucidata}. \textbf{Unit of observation:} one invoice line (one product on one order); we aggregate to one \emph{order} (invoice) and to one \emph{trading day}. \textbf{Variables:} invoice number, product code and description, quantity, unit price (\pounds), invoice date-time, customer ID and country. \textbf{Missing or unusual data.} \NCancel{} lines belong to cancelled invoices (number starting with C) and are dropped; \NNonPos{} lines have non-positive quantity or price (returns, adjustments, free items) and are dropped. Customer ID is missing on \NNoCust{} lines (\PctNoCust\%); these lines are kept, since the questions concern orders, not customers. The result is \NInv{} orders from \NCountry{} countries (\PctUK\% from the UK). The shop never trades on Saturdays (\Saturdays{} Saturdays appear), so weekdays are analysed separately.
+
+\section{Concepts and approach}
+\paragraph{Analysis 1 (Q1): transformation and maximum likelihood.}
+\emph{Concept 1, transformation (\lec{6}).} Order value $X$ is positive and multiplicative, so we study $\log_{10}X$. \emph{Concept 2, maximum likelihood (\lec{9}).} If $\log_{10}X\sim\mathcal N(\mu,\sigma^2)$, the MLEs are the sample mean and the standard deviation dividing by $n$, $\hat\mu=\frac1n\sum\log_{10}x_i$, $\hat\sigma^2=\frac1n\sum(\log_{10}x_i-\hat\mu)^2$; $10^{\hat\mu}$ is the typical (geometric-mean) order. We compare fitted and empirical quantiles. \emph{Concept 3, Chebyshev's inequality (\lec{4}).} $P(|X-\mu|\ge k\sigma)\le1/k^2$ for any distribution, a guarantee we compare with the observed tail.
+
+\paragraph{Analysis 2 (Q2): the CLT and the bootstrap.}
+\emph{Concept 1, sampling distributions and the CLT (\lec{5}).} $\sqrt n(\bar X-\mu)/\sigma\to\mathcal N(0,1)$, but the speed depends on the tail. We draw 4,000 samples of $n=10,100,1000$ orders and measure the skewness of their means. \emph{Concept 2, the bootstrap (\lec{9}).} For overseas minus UK, we resample orders within each group 3,000 times and take percentile intervals for the difference in means and in medians, and compare with Welch's interval (\lec{8}).
+
+\paragraph{Analysis 3 (Q3): a Poisson check.}
+\emph{Concept 1, the Poisson model (\lec{3}).} Independent arrivals at a constant rate give daily counts $N\sim\mathrm{Poisson}(\lambda)$, with $E[N]=\mathrm{Var}(N)=\lambda$ and MLE $\hat\lambda=\bar n$ (\lec{9}). \emph{Concept 2, the dispersion index} $\mathrm{Var}/\text{mean}$, which is 1 under the model; we compute it for all days, for each weekday, and for one busy month.
+
+\section{Results}
+\paragraph{Q1.} Order values run from pennies to \pounds\Max; SD \pounds\SD. On the log scale the distribution is roughly bell-shaped (Fig.~\ref{fig:p05}a) with $\hat\mu=\Mu$ and $\hat\sigma=\Sig$, a typical order of \pounds\Geo. The fit is good in the middle and upper body (99th percentile: data \pounds\QNineNine, model \pounds\QNineNineLN) but misses a spike of small orders. Only \ChebTail\% of orders lie three SDs or more from the mean, well inside Chebyshev's bound of \ChebBound\%: the bound is always true and usually very loose.
+
+\paragraph{Q2.} Standardised sample means approach $\mathcal N(0,1)$ slowly (Fig.~\ref{fig:p05}b): their skewness is \SkewTen{} at $n=10$, \SkewHundred{} at $n=100$ and still \SkewThousand{} at $n=1000$. A symmetric $\pm1.96\,\sigma/\sqrt n$ interval is therefore mis-shaped for samples of a few hundred orders, too wide on the left and too short on the right. Overseas orders (\NOther) average \pounds\MeanOther{} and UK orders (\NUK) \pounds\MeanUK: difference \pounds\DiffMean, Welch 95\% CI \pounds\WelchLo--\WelchHi, bootstrap \pounds\BootLo--\BootHi. With samples this large the two agree. Medians differ less (\pounds\MedOther{} vs \pounds\MedUK; difference \pounds\DiffMed, bootstrap CI \MedLo--\MedHi), so part of the mean gap comes from a few large wholesale orders.
+
+\begin{figure}[t]\centering\includegraphics[width=\textwidth]{p05_orders.pdf}
+\caption{(a) $\log_{10}$ order value with the fitted log-normal. (b) Standardised means of $n$ random orders against $\mathcal N(0,1)$ (clipped at 6). (c) Daily orders: variance against mean for each weekday; dashed: Poisson (variance = mean).}\label{fig:p05}\end{figure}
+
+\paragraph{Q3.} Over \NDays{} trading days the shop averages $\hat\lambda=\Lam$ orders a day, but the variance is \Disp{} times the mean. Split by weekday the dispersion is still \DispMin--\DispMax{} (Fig.~\ref{fig:p05}c), and even within the weekdays of November 2011 it is \DispNov. A single Poisson rate fails because the rate changes through the year (Christmas wholesale buying) and orders are not independent.
+
+\section{Interpretation and limitations}
+The ``average order'' is a fragile summary for this shop: it is pulled up by a few wholesale orders and its sampling distribution stays skewed even at $n=1000$. For reporting, the median or the geometric mean with a bootstrap interval is more honest; for forecasting revenue, the mean is still the right target but needs large samples or a bootstrap. Daily counts are overdispersed, so a Poisson model would give intervals for staffing or stock that are far too narrow; a model with a changing rate (seasonality) is needed. \emph{Limits:} one shop and one year; cancellations and returns were removed rather than netted against the original orders; a quarter of lines have no customer ID, which limits any customer-level analysis; observations close in time are dependent, which the bootstrap (which resamples orders independently) ignores.
+
+\reprobox{p05}
+\begin{thebibliography}{9}
+\bibitem[Chen et~al.(2012)]{chen2012} Chen, D., Sain, S.~L. and Guo, K. (2012). Data mining for the online retail industry: a case study of RFM model-based customer segmentation using data mining. \emph{Journal of Database Marketing \& Customer Strategy Management}, 19(3), 197--208.
+\coursebib
+\bibitem[Chen(2015)]{ucidata} Chen, D. (2015). Online Retail [Dataset]. UCI Machine Learning Repository. \url{https://doi.org/10.24432/C5BW33}.
+\end{thebibliography}
+\end{document}

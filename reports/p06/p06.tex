@@ -1,0 +1,56 @@
+\input{../preamble.tex}
+\input{numbers.tex}
+\title{\vspace{-1.6cm}\textbf{P06 Tennessee Project STAR}\\[2pt]\large Do smaller classes raise test scores in the early grades?}
+\author{Sahil\\[2pt]\small \course}
+\date{\vspace{-1.1cm}}
+\begin{document}
+\maketitle
+\begin{abstract}\noindent\small
+Project STAR randomly assigned Tennessee kindergarten children and teachers to small classes (13--17 pupils), regular classes (22--25) or regular classes with a teacher's aide. Averaging reading and maths, small-class children scored \SmallK{} points higher in kindergarten (95\% Welch CI \SmallLoK--\SmallHiK; \ESK{} standard deviations), \SmallOne{} points in grade 1 (\ESOne{} SD) and \SmallThree{} points in grade 3 (\ESThree{} SD). Adding controls for sex, race and free lunch leaves the kindergarten estimate unchanged (\BSmallZeroK{} $\to$ \BSmallK), as randomisation predicts. Resampling whole schools makes the standard errors \SeRatioK{} times larger, but every interval still excludes zero. An aide in a regular-size class has little effect except in grade 1 (\AideOne{} points).
+\end{abstract}
+
+\section{Research question}
+Reducing class size is one of the most expensive education policies, and observational comparisons are confounded: small classes are often in richer or rural schools. Project STAR was a randomised experiment designed to settle the question \citep{krueger1999,stockwatson}. We ask:
+\begin{enumerate}
+\item[\textbf{Q1}] Did assignment to a small class raise reading and maths scores in kindergarten through grade 3, and by how much in standardised units?
+\item[\textbf{Q2}] Does a full-time teacher's aide in a regular-size class help?
+\item[\textbf{Q3}] Are the estimates robust to controls, to the grouping of children within schools, and to children leaving the study?
+\end{enumerate}
+\textbf{What the variables can establish.} Children were randomised to class type \emph{within schools}, so the kindergarten comparison is causal. In later grades new children joined and some changed class type, so later comparisons are by the class type actually attended; we treat them as strong evidence but not a clean experiment. Coefficients on sex, race and free lunch are associations.
+
+\section{Data}
+\textbf{Source.} Project STAR, as distributed with \citet{stockwatson} in the R package AER \citep{aer}. \textbf{Unit of observation:} one child (\NChild{} children), with columns for each grade K--3. \textbf{Variables:} class type, Stanford Achievement Test scaled scores in reading and maths, sex, ethnicity, birth quarter, free-lunch status (a poverty indicator), teacher's degree, career ladder, experience and ethnicity, school type and school ID. \textbf{Outcome:} the mean of the reading and maths scores in a grade. \textbf{Missing or unusual data.} A child is in a grade's analysis if they have a class type and both scores that year (\NK, \NOne, \NTwo, \NThree{} children for K--3). Missing free-lunch status is kept as its own indicator rather than imputed. Attrition is large: of children who started in kindergarten, only \KeptSmall\% (small) and \KeptReg\% (regular) were still tested in grade 3, and \NewInOne{} new children entered in grade 1. Between K and grade 1, \SwitchPct\% of children changed class type, mostly between regular and regular-with-aide (which were re-randomised); only \SwitchSmall\% moved into or out of a small class.
+
+\section{Concepts and approach}
+\paragraph{Analysis 1 (Q1--Q2): two-sample comparison and effect sizes.}
+\emph{Concept 1, Welch's $t$ interval (\lec{7}--\lec{8}).} For small versus regular classes, $\bar x_S-\bar x_R\pm t_{0.975,\nu}\sqrt{s_S^2/n_S+s_R^2/n_R}$ with the Welch--Satterthwaite $\nu$; no equal-variance assumption. \emph{Concept 2, standardisation (\lec{6}).} Dividing the difference by the SD of scores in that grade gives an effect size in SD units, comparable across grades and with other studies. \emph{Concept 3, randomisation.} Random assignment makes the groups comparable on average in everything, measured or not; we check this on measured variables (girls: \GirlSmall\% vs \GirlReg\%; free lunch: \FreeSmall\% vs \FreeReg\% in small vs regular kindergarten classes).
+
+\paragraph{Analysis 2 (Q3): regression with controls and a cluster bootstrap.}
+\emph{Concept 1, multiple regression (\lec{12}--\lec{13}).} $Y_i=\beta_0+\beta_1\,\text{small}_i+\beta_2\,\text{aide}_i+\beta_3\,\text{girl}_i+\beta_4\,\text{afam}_i+\beta_5\,\text{free}_i+\beta_6\,\text{lunchNA}_i+\varepsilon_i$. In a randomised experiment adding controls should not change $\hat\beta_1$ (no confounding to remove) but can shrink its standard error by explaining outcome variance. \emph{Concept 2, the bootstrap for dependent data (\lec{9}).} Children in a school share teachers, classrooms and neighbourhoods, so they are not independent, and the OLS formula understates uncertainty. We resample whole schools with replacement 1,000 times and refit; the SD of $\hat\beta_1$ over resamples is a cluster-robust standard error.
+
+\section{Results}
+\paragraph{Q1--Q2.} Kindergarten score distributions are shifted, not reshaped (Fig.~\ref{fig:p06}a). Small classes score higher in every grade (Table~\ref{tab:p06}, Fig.~\ref{fig:p06}b): \ESK{} SD in kindergarten, largest in grade 1 (\ESOne{} SD) and \ESThree{} SD in grade 3. The aide effect is near zero in kindergarten (\AideK{} points, CI \AideLoK--\AideHiK), grade 2 and grade 3, with a gain only in grade 1 (\AideOne{} points, \AideLoOne--\AideHiOne).
+
+\begin{table}[t]\centering\small
+\caption{Small minus regular class, mean of reading and maths (Welch 95\% CI); regression coefficient with controls, with OLS and school-bootstrap standard errors.}\label{tab:p06}
+\begin{tabular}{lcccccc}\toprule Grade & $n$ & Difference (95\% CI) & SD units & With controls & OLS SE & School SE\\\midrule
+K & \NK & \SmallK{} (\SmallLoK, \SmallHiK) & \ESK & \BSmallK & \SeSmallK & \SeClustK\\
+1 & \NOne & \SmallOne{} (\SmallLoOne, \SmallHiOne) & \ESOne & \BSmallOne & \SeSmallOne & \SeClustOne\\
+2 & \NTwo & \SmallTwo{} (\SmallLoTwo, \SmallHiTwo) & \ESTwo & \BSmallTwo & \SeSmallTwo & \SeClustTwo\\
+3 & \NThree & \SmallThree{} (\SmallLoThree, \SmallHiThree) & \ESThree & \BSmallThree & \SeSmallThree & \SeClustThree\\\bottomrule\end{tabular}\end{table}
+\begin{figure}[t]\centering\includegraphics[width=\textwidth]{p06_effects.pdf}
+\caption{(a) Kindergarten scores by class type. (b) Effect of small class and of an aide, in SD units, with Welch 95\% CIs, by grade. (c) Children from each kindergarten class type still tested in later grades.}\label{fig:p06}\end{figure}
+
+\paragraph{Q3.} With controls the kindergarten small-class coefficient is unchanged (\BSmallZeroK{} $\to$ \BSmallK), as randomisation predicts. In grades 1--3, where class type was no longer purely randomised, controls reduce it somewhat (grade 1: \BSmallZeroOne{} $\to$ \BSmallOne). The control variables have large associations with scores (kindergarten: girls $+$\BGirlK, African-American children \BAfamK, free lunch \BFreeK{} points), much larger than the class-size effect but not caused by the experiment. Resampling the \NSchoolK{} schools inflates the standard error by a factor of about \SeRatioK{} (\SeSmallK{} $\to$ \SeClustK{} in kindergarten); all intervals still exclude zero. Attrition is similar across class types (Fig.~\ref{fig:p06}c).
+
+\section{Interpretation and limitations}
+Smaller classes raised early-grade achievement by roughly 0.2 standard deviations, an effect visible from the first year and still present in grade 3; extra adults in a large class did not. The kindergarten result rests on randomisation and is causal; it is robust to controls and to accounting for clustering. \emph{Uncertainty:} OLS standard errors treat 6,000 children as independent; the school bootstrap shows the effective information is closer to that of a few thousand, which matters for narrower questions. \emph{Limits:} attrition and class switching after kindergarten mean later-grade comparisons describe children who stayed, and children who left had scored about 20 points lower in kindergarten than those who stayed; scores are a single test at the end of each year; and the results are for Tennessee in 1985--89 and may not transfer to other systems or to reducing class size at scale, which needs many new teachers.
+
+\reprobox{p06}
+\begin{thebibliography}{9}
+\bibitem[Kleiber and Zeileis(2008)]{aer} Kleiber, C. and Zeileis, A. (2008). \emph{Applied Econometrics with R}. Springer. R package AER, dataset \texttt{STAR}.
+\bibitem[Krueger(1999)]{krueger1999} Krueger, A.~B. (1999). Experimental estimates of education production functions. \emph{Quarterly Journal of Economics}, 114(2), 497--532.
+\coursebib
+\bibitem[Stock and Watson(2007)]{stockwatson} Stock, J.~H. and Watson, M.~W. (2007). \emph{Introduction to Econometrics}, 2nd ed. Addison-Wesley.
+\end{thebibliography}
+\end{document}

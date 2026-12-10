@@ -1,0 +1,57 @@
+\input{../preamble.tex}
+\input{numbers.tex}
+\title{\vspace{-1.6cm}\textbf{P07 Auto MPG}\\[2pt]\large How much of fuel economy does weight explain, and did 1970s cars improve beyond it?}
+\author{Sahil\\[2pt]\small \course}
+\date{\vspace{-1.1cm}}
+\begin{document}
+\maketitle
+\begin{abstract}\noindent\small
+For \NCars{} car models from 1970--1982, fuel consumption measured in gallons per 100 miles is close to linear in weight ($R^2=\GRsqOne$, \GSlope{} gal/100 mi per 1000 lb), while miles per gallon needs a curve. Holding weight, engine size, power and origin fixed, each model year lowered consumption by \BYearSE{} gal/100 mi (about \YearPct\% of the average), roughly half the raw yearly trend: lighter cars explain part of the 1970s improvement, technology the rest. Cylinders, displacement, horsepower and weight are correlated at \EngCorrMin--\EngCorrMax{} (largest variance inflation factor \VIFmax), so their separate coefficients are unstable; the cross-validated lasso keeps \LassoKept{} predictors with nearly the same error as all eight.
+\end{abstract}
+
+\section{Research question}
+The oil crises of 1973 and 1979 pushed manufacturers toward lighter, more efficient cars and led to US fuel-economy standards (1975). Physics says the fuel a car burns is roughly proportional to the mass it moves. We ask:
+\begin{enumerate}
+\item[\textbf{Q1}] What is the shape of the relation between weight and fuel economy, and which scale makes it linear?
+\item[\textbf{Q2}] At a fixed weight and engine, did cars become more efficient over the model years?
+\item[\textbf{Q3}] Which characteristics are needed for prediction, given how strongly the engine measures overlap?
+\end{enumerate}
+\textbf{What the variables can establish.} The cars were not assigned characteristics at random, so coefficients are associations across models on sale. The model-year coefficient measures how much more efficient a car of a given size was in later years, which bundles many technical changes; it is not the effect of any single technology.
+
+\section{Data}
+\textbf{Source.} UCI \emph{Auto MPG} \citep{quinlan1993,ucidata}, from the StatLib library. \textbf{Unit of observation:} one car model (make, model and year). \textbf{Variables:} city fuel economy (miles per gallon, mean \MPGmean), cylinders, displacement (cubic inches), horsepower, weight (lb, mean \WTmean), time to accelerate 0--60 mph (s), model year (1970--1982) and origin (USA, Europe, Japan; coded as two indicators with Europe the reference). \textbf{Missing or unusual data.} Horsepower is coded ``?'' for \NDrop{} cars, which we drop (\NCars{} remain); these are a small share and imputing power from the other engine measures would hide exactly the collinearity we study. We analyse fuel \emph{consumption}, $100/\text{mpg}$ gallons per 100 miles, alongside MPG (justified in Section 3).
+
+\section{Concepts and approach}
+\paragraph{Analysis 1 (Q1): transformation and model complexity.}
+\emph{Concept 1, transformation (\lec{6}).} If fuel used is proportional to mass, consumption $C=100/\text{mpg}$ should be linear in weight while MPG, its reciprocal, is curved. \emph{Concept 2, polynomial regression and model selection (\lec{14}--\lec{15}).} For each scale we fit polynomials of degree 1--5 in weight and compare BIC and 10-fold CV error. \emph{Concept 3, residual diagnostics (\lec{13}).} We compare residual spread in the top and bottom thirds of fitted values to check constant variance.
+
+\paragraph{Analysis 2 (Q2): multiple regression and collinearity.}
+\emph{Concept 1, multiple regression (\lec{12}).} $C_i=\beta_0+\beta_1\text{weight}_i+\beta_2\text{year}_i+\beta_3\text{cyl}_i+\beta_4\text{disp}_i+\beta_5\text{hp}_i+\beta_6\text{accel}_i+\beta_7\text{USA}_i+\beta_8\text{Japan}_i+\varepsilon_i$; $\beta_2$ is the yearly change at fixed values of everything else. \emph{Concept 2, collinearity and leverage (\lec{13}).} The variance inflation factor $\mathrm{VIF}_j=1/(1-R_j^2)$, where $R_j^2$ is from regressing predictor $j$ on the others, says how much collinearity inflates $\mathrm{Var}(\hat\beta_j)$; the condition number of the standardised design summarises it. Cook's distance flags influential cars.
+
+\paragraph{Analysis 3 (Q3): regularisation paths (\lec{16}--\lec{17}).}
+On standardised predictors, ridge minimises $\|\mathbf y-\beta_0\mathbf 1-Z\bm\beta\|_2^2+\lambda\|\bm\beta\|_2^2$ and the lasso the same with $\lambda\|\bm\beta\|_1$. The lasso path shows the order in which predictors enter as $\lambda$ falls; 10-fold CV with the one-SE rule chooses $\lambda$.
+
+\section{Results}
+\paragraph{Q1.} MPG falls with weight along a curve (Fig.~\ref{fig:p07}a; correlation \CorrMPG); consumption rises along a straight line (b; correlation \CorrGPM). A straight line explains $R^2=\MRsqOne$ of MPG but \GRsqOne{} of consumption; BIC chooses degree \MDegBIC{} for MPG and \GDegBIC{} for consumption, and CV chooses degree \GDegCV{} for consumption with a negligible gain ($R^2=\GRsqTwo$). Each extra 1000 lb costs \GSlope{} gal/100 mi (SE \GSlopeSE). Residual spread in the top third of fitted values is \SpreadMPG{} times the bottom third for MPG but \SpreadGPM{} for consumption, so the consumption scale also gives more nearly constant variance.
+
+\paragraph{Q2.} The full model explains $R^2=\Rsq$ (Table~\ref{tab:p07}). The model-year coefficient is \BYear{} gal/100 mi per year (SE \SeYear), about \YearPct\% of average consumption per year. Without any controls the yearly trend is \BYearRaw; with weight alone controlled it is \BYearTwo. Roughly half of the raw improvement is explained by cars getting lighter, half by better efficiency at a given weight. Weight remains the dominant term (\BWt{} per 1000 lb, SE \SeWt, once engine measures are included).
+The engine measures are almost the same variable (pairwise correlations \EngCorrMin--\EngCorrMax; VIF up to \VIFmax, weight \VIFwt; condition number \Kappa). The most influential car is the \CookCar{} (Cook's $D=\MaxCook$), still well below 1.
+
+\begin{table}[t]\centering\small
+\caption{Least-squares fit for gallons per 100 miles (95\% CIs). Reference origin: Europe.}\label{tab:p07}
+\input{table.tex}\end{table}
+\begin{figure}[t]\centering\includegraphics[width=\textwidth]{p07_weight.pdf}
+\caption{(a) MPG against weight. (b) Gallons per 100 miles against weight, coloured by model year, with the least-squares line. (c) Lasso coefficient paths on standardised predictors; dashed: one-SE $\lambda$.}\label{fig:p07}\end{figure}
+
+\paragraph{Q3.} On the lasso path (Fig.~\ref{fig:p07}c) weight enters first. At the one-SE $\lambda=\LassoLam$ the lasso keeps \LassoKept{} predictors (weight, model year, cylinders and horsepower) with 10-fold CV RMSE \LassoCV{} against \OLSCV{} for the unpenalised fit.
+
+\section{Interpretation and limitations}
+Fuel consumption, not MPG, is the natural scale: it is linear in weight and has steadier variance, which is why many countries report litres per 100 km. Weight explains most of the variation, and late-1970s cars were also more efficient at the same weight. \emph{Uncertainty:} the year coefficient is precise (SE \SeYear), but coefficients of the overlapping engine measures are not individually interpretable; their signs can flip between models. \emph{Validation:} model choices were checked by 10-fold CV, and BIC agreed. \emph{Limits:} the data are a convenience sample of models, not sales-weighted, so they do not describe the average car on the road; city MPG figures of that era came from different test procedures than today's; and the year effect bundles technology, regulation and changes in which models were sold.
+
+\reprobox{p07}
+\begin{thebibliography}{9}
+\coursebib
+\bibitem[Quinlan(1993)]{quinlan1993} Quinlan, J.~R. (1993). Combining instance-based and model-based learning. In \emph{Proceedings of the Tenth International Conference on Machine Learning}, 236--243.
+\bibitem[Quinlan(1993b)]{ucidata} Quinlan, R. (1993). Auto MPG [Dataset]. UCI Machine Learning Repository. \url{https://doi.org/10.24432/C5859H}.
+\end{thebibliography}
+\end{document}

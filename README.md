@@ -8,7 +8,9 @@ Fifteen interactive statistics labs, the course's ten final-project datasets wor
 
 - **15 labs, in learning order.** Each has the idea in plain words with its formula, a live experiment, three missions to try and one question to check yourself: binomial, random variables in NHANES data, earthquakes and the Poisson, the central limit theorem, hypothesis tests, Poisson maximum likelihood, S&P 500 returns, the bootstrap, Bayesian updating, the 2D Gaussian, simple and multiple regression with ridge, bias-variance with cross-validation, ridge against lasso (paths, sparsity and the L1 diamond, Lecture 17), and logistic regression with a hidden layer for XOR (Lecture 18).
 - **Lectures.** All 18 lectures in seven modules, each summarised in my own words with its key formula.
-- **Datasets.** All ten final-project datasets from the course page (P01 Concrete, P02 Airfoil, P03 Air Quality, P04 Hillstrom, P05 Online Retail, P06 Project STAR, P07 Auto MPG, P08 Digits, P09 Kepler, P10 Stanford Bunny) plus the Lecture 16 Office data. Each has the story, key facts, the course methods used and two or three interactive analyses (A/B tests, bootstrap, Bayesian posteriors, regression with ridge and lasso chosen by cross-validation, logistic regression, the CLT, covariance ellipses).
+- **Datasets.** All ten final-project datasets from the course page (P01 Concrete, P02 Airfoil, P03 Air Quality, P04 Hillstrom, P05 Online Retail, P06 Project STAR, P07 Auto MPG, P08 Digits, P09 Kepler, P10 Stanford Bunny) plus the Lecture 16 Office data. Each page follows a project rubric: a focused research question with why it matters and what the variables can and cannot establish; data understanding (source, unit, variables, choices about missing or unusual data); a playground to chart any variable; two or three interactive analyses, each naming the lecture concepts it uses and why; interpretation with uncertainty, validation and limits; and a LaTeX report.
+- **Reports.** A LaTeX report for each of P01–P10 (`reports/`, PDFs in `docs/reports/`). Every number in a report is a macro written by the same Python script that writes the site's numbers, so the two agree.
+- **Concepts.** Every idea used on the dataset pages, with its formula in LaTeX, a plain-words reading, a lab to try it and the datasets that use it.
 - **6 data stories.** NHANES, Prussian horse kicks, Michelson's speed of light, Palmer penguins, diabetes progression and iris.
 
 ## How it works
@@ -21,7 +23,10 @@ Plain HTML, CSS and JavaScript with no build step and no charting library.
 | `docs/assets/js/charts.js` | SVG chart helper with hover tooltips |
 | `docs/assets/js/labs.js` | The fifteen labs |
 | `docs/assets/js/ml.js` | Lasso (coordinate descent), ridge, K-fold CV, logistic regression (Newton/IRLS), a small neural network |
-| `docs/assets/js/datasets.js` | The eleven dataset pages |
+| `docs/assets/js/datasets.js` | The eleven dataset pages and the concept library |
+| `analysis/asda/` | Python estimators (`stats_tools.py`), loaders with documented cleaning, report number writer |
+| `analysis/datasets/p01.py`–`p10.py` | One analysis script per dataset: figures, `reports/pXX/numbers.tex` and `docs/assets/data/pXX_results.json` |
+| `analysis/tests/` | Unit tests for the estimators, data sanity tests, and `js_check.js` (browser code against Python) |
 | `docs/assets/data/*.json` | Compact data files built by `analysis/build_datasets.py` |
 | `docs/assets/js/learn.js` | The idea, missions and quiz for each lab |
 | `docs/assets/js/reports.js` | The six reports; every figure in the text is computed from the data |
@@ -29,7 +34,15 @@ Plain HTML, CSS and JavaScript with no build step and no charting library.
 
 The course notebooks are in Python. Their analyses are re-implemented here in JavaScript and were checked against the notebook outputs (for example, the penguin regression gives intercept -5780.83 g and slope 49.69 g/mm, and the ten-predictor diabetes model matches every coefficient and standard error).
 
-To rebuild the dataset files, put the original downloads in `analysis/raw/` (see `analysis/SOURCES.md`) and run `python3 analysis/build_datasets.py`.
+To rebuild everything, put the original downloads in `analysis/raw/` (see `analysis/SOURCES.md`), then:
+
+```
+python3 analysis/build_datasets.py          # compact data for the site
+python3 analysis/datasets/run_all.py        # analyses, figures, report numbers
+python3 -m pytest analysis                  # unit and data sanity tests
+node analysis/tests/js_check.js             # browser estimators against Python
+cd reports/p01 && latexmk -pdf p01.tex      # each report
+```
 
 To run locally: `python3 -m http.server` in the `docs` folder, then open http://localhost:8000.
 

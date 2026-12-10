@@ -1,0 +1,49 @@
+\input{../preamble.tex}
+\input{numbers.tex}
+\title{\vspace{-1.6cm}\textbf{P09 Kepler Exoplanets}\\[2pt]\large Which transit properties separate real planets from false positives?}
+\author{Sahil\\[2pt]\small \course}
+\date{\vspace{-1.1cm}}
+\begin{document}
+\maketitle
+\begin{abstract}\noindent\small
+The Kepler mission flagged \NKOI{} periodic dips in starlight. Using the \NUsed{} that follow-up has labelled (\PctConf\% confirmed planets), a logistic regression on eight transit and stellar measurements ranks a held-out object correctly against a random one of the other class with probability AUC $=\AUC$ and classifies \Acc\% correctly (always guessing ``false positive'' gives \Base\%). Its probabilities are well calibrated on the test set (deciles within \CalibMax{} points). Apparent planet size is the strongest signal: of \NBig{} labelled objects larger than 20 Earth radii only \PctBigConf\% are planets. Applied to \NCandUsed{} still-unconfirmed candidates, the model puts \CandHigh{} above 0.9 and \CandLow{} below 0.1.
+\end{abstract}
+
+\section{Research question}
+A dip in a star's brightness can be a planet crossing it, or an impostor: two stars eclipsing each other, a background eclipsing binary, or instrumental noise. Follow-up observations are expensive, so astronomers want to rank candidates by how likely they are to be real \citep{thompson2018}. We ask:
+\begin{enumerate}
+\item[\textbf{Q1}] Which measured properties of a transit are associated with it being a confirmed planet rather than a false positive?
+\item[\textbf{Q2}] How well does a logistic regression classify objects it has not seen, and are its probabilities trustworthy?
+\item[\textbf{Q3}] What does the model say about the objects still labelled ``candidate''?
+\end{enumerate}
+\textbf{What the variables can establish.} The labels come from human and automated vetting that itself used many of these measurements, so the model partly re-learns the vetting rules; associations do not show physical causes. Candidates were left unresolved \emph{because} they are hard, so they are not a random sample of the labelled objects and the model's predictions for them are extrapolations.
+
+\section{Data}
+\textbf{Source.} NASA Exoplanet Archive, Kepler Objects of Interest cumulative table \citep{nasa,thompson2018}, queried with the column list of the course starter notebook plus signal-to-noise, impact parameter and equilibrium temperature. \textbf{Unit of observation:} one Kepler Object of Interest (one periodic transit signal on one star). \textbf{Variables:} disposition (CONFIRMED \NConf, FALSE POSITIVE \NFP, CANDIDATE \NCand), orbital period (days), transit duration (hours), transit depth (parts per million), planet radius (Earth radii), model signal-to-noise ratio, impact parameter, planet equilibrium temperature (K) and stellar effective temperature (K). \textbf{Missing or unusual data.} Candidates are unlabelled and kept aside. Of the labelled objects \NDropped{} lack a measurement or have a non-positive value that cannot be logged and are dropped (complete cases, \NUsed{} remain). Period, duration, depth, radius, SNR and temperature span orders of magnitude and are used as $\log_{10}$; the impact parameter has a few extreme values and is capped at 1.5. A random 25\% is held out as a test set.
+
+\section{Concepts and approach}
+\paragraph{Analysis 1 (Q1): transformation and exploration (\lec{6}).} Log scales turn ranges of 0.3--1000 days or 0.3--1000 Earth radii into usable predictors and reveal two clouds in Fig.~\ref{fig:p09}a.
+
+\paragraph{Analysis 2 (Q1--Q2): penalised logistic regression.}
+\emph{Concept 1, logistic regression (\lec{18}).} $P(\text{planet}_i=1\mid\mathbf x_i)=\sigma(\beta_0+\mathbf z_i^T\bm\beta)$ with $\mathbf z_i$ the eight standardised features; $e^{\beta_j}$ is the odds ratio for a one-SD increase in feature $j$. It is fitted by maximum likelihood (Bernoulli likelihood, \lec{9}) using Newton--Raphson, with standard errors from the inverse Fisher information. \emph{Concept 2, ridge penalty and CV (\lec{14}, \lec{17}).} We maximise $\ell(\bm\beta)-\frac\lambda2\|\bm\beta\|^2$ with $\lambda$ chosen by 10-fold CV of cross-entropy on the training set; features are standardised with training statistics. \emph{Concept 3, evaluating a classifier.} Accuracy, true and false positive rates at threshold $c=0.5$; the ROC curve and its area (AUC, the probability that a random planet scores above a random false positive); and calibration, comparing mean predicted probability with the observed share in deciles. Model size is compared by $\mathrm{AIC}=-2\hat\ell+2k$ (\lec{15}): all eight features against radius and SNR only.
+
+\section{Results}
+\paragraph{Q1.} False positives dominate above $\approx20$ Earth radii (Fig.~\ref{fig:p09}a): of \NBig{} such objects only \PctBigConf\% are confirmed, because a ``planet'' that large is usually a star. In the fitted model the three strongest terms are \TopOne{} (odds ratio per SD \TopOROne), \TopTwo{} (\TopORTwo) and \TopThree{} (\TopORThree). Transit depth adds little once radius is known (odds ratio \ORDepth, 95\% CI \ORDepthLo--\ORDepthHi), since radius is computed from depth and the star's size.
+
+\paragraph{Q2.} Cross-validation chooses $\lambda=\Lam$, a light penalty. On \emph{test} objects the model has AUC \AUC{} and cross-entropy \LogLoss; at $c=0.5$ it classifies \Acc\% correctly (baseline \Base\%), finds \TPR\% of planets with a false positive rate of \FPR\%, and \Prec\% of objects it calls planets are planets. A model with only radius and SNR is much worse (AIC \AICSmall{} vs \AICFull; test AUC \AUCSmall; Fig.~\ref{fig:p09}b). Predicted probabilities match observed shares closely in every decile (Fig.~\ref{fig:p09}c).
+
+\begin{figure}[t]\centering\includegraphics[width=\textwidth]{p09_classify.pdf}
+\caption{(a) $\log_{10}$ radius against $\log_{10}$ period for labelled objects; dashed: 20 Earth radii. (b) ROC curves on the test set. (c) Calibration: mean predicted probability against the observed share of planets in test deciles.}\label{fig:p09}\end{figure}
+
+\paragraph{Q3.} The \NCandUsed{} candidates with complete measurements receive a mean predicted probability of \CandMean\%; \CandHigh{} score above 0.9 and \CandLow{} below 0.1. Most fall in between, where the eight measurements cannot decide: exactly the objects that needed follow-up.
+
+\section{Interpretation and limitations}
+A transparent, well-calibrated model on eight measurements ranks objects usefully for follow-up and recovers the astronomers' main rule of thumb (too big to be a planet). It is far from a substitute for vetting: a quarter of objects are misclassified at $c=0.5$, and the right threshold depends on the cost of a missed planet versus a wasted telescope night, which the ROC curve makes explicit. \emph{Validation:} test-set metrics and calibration were computed once on objects never used to fit or tune. \emph{Limits:} the labels partly encode the same measurements (circularity); complete-case filtering removed a few objects; the candidates differ systematically from the labelled set; and the archive is updated, so counts depend on the download date (December 2026).
+
+\reprobox{p09}
+\begin{thebibliography}{9}
+\coursebib
+\bibitem[NASA(2026)]{nasa} NASA Exoplanet Archive (2026). Kepler Objects of Interest, cumulative table. \url{https://exoplanetarchive.ipac.caltech.edu/}, accessed 10 December 2026.
+\bibitem[Thompson et~al.(2018)]{thompson2018} Thompson, S.~E. et al. (2018). Planetary candidates observed by Kepler. VIII. A fully automated catalog with measured completeness and reliability based on data release 25. \emph{Astrophysical Journal Supplement Series}, 235(2), 38.
+\end{thebibliography}
+\end{document}
