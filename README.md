@@ -7,11 +7,11 @@ Fifteen interactive statistics labs, the course's ten final-project datasets wor
 ## What is here
 
 - **15 labs, in learning order.** Each has the idea in plain words with its formula, a live experiment, three missions to try and one question to check yourself: binomial, random variables in NHANES data, earthquakes and the Poisson, the central limit theorem, hypothesis tests, Poisson maximum likelihood, S&P 500 returns, the bootstrap, Bayesian updating, the 2D Gaussian, simple and multiple regression with ridge, bias-variance with cross-validation, ridge against lasso (paths, sparsity and the L1 diamond, Topic 17), and logistic regression with a hidden layer for XOR (Topic 18).
-- **Topics.** All 18 topics in seven modules, each summarised in my own words with its key formula.
+- **Topics.** All 18 course topics in seven modules. Each has its own guide: the basics in plain words, key terms, a real-life example you can change (birthday problem, medical screening, election polls, A/B tests, house prices, penguin measurements, batting averages and more), every formula read aloud in words, common mistakes and a check question.
 - **Datasets.** All ten final-project datasets from the course page (P01 Concrete, P02 Airfoil, P03 Air Quality, P04 Hillstrom, P05 Online Retail, P06 Project STAR, P07 Auto MPG, P08 Digits, P09 Kepler, P10 Stanford Bunny) plus the Topic 16 Office data. Each page follows a project rubric: a focused research question with why it matters and what the variables can and cannot establish; data understanding (source, unit, variables, choices about missing or unusual data); a playground to chart any variable; two or three interactive analyses, each naming the topic concepts it uses and why; interpretation with uncertainty, validation and limits; and a LaTeX report.
 - **Reports.** A LaTeX report for each of P01–P10 (`reports/`, PDFs in `docs/reports/`). Every number in a report is a macro written by the same Python script that writes the site's numbers, so the two agree.
 - **Hands-on extras.** Each project page opens with a *predict before you look* challenge (guess a key result, then see it on a number line with the formula explained). P08 has a drawing pad read by ten logistic neurons trained in your browser; P10 has a 3-D bunny you can turn, with its principal axes and 1-SD ellipsoid.
-- **Look and feel.** A dark, colour-graded design with per-dataset accents, animated charts that draw themselves on first view, counters that tween when results change, and reveal-on-scroll; all motion switches off with the system's reduced-motion setting.
+- **Look and feel.** A dark, colour-graded design with per-module and per-dataset accents, animated charts that draw themselves on first view, counters that tween when results change, and reveal-on-scroll; all motion switches off with the system's reduced-motion setting.
 - **Concepts.** Every idea used on the dataset pages, with its formula in LaTeX, a plain-words reading, a lab to try it and the datasets that use it.
 - **6 data stories.** NHANES, Prussian horse kicks, Michelson's speed of light, Palmer penguins, diabetes progression and iris.
 
@@ -26,6 +26,7 @@ Plain HTML, CSS and JavaScript with no build step and no charting library.
 | `docs/assets/js/labs.js` | The fifteen labs |
 | `docs/assets/js/ml.js` | Lasso (coordinate descent), ridge, K-fold CV, logistic regression (Newton/IRLS), a small neural network |
 | `docs/assets/js/datasets.js` | The eleven dataset pages and the concept library |
+| `docs/assets/js/topics.js` | The 18 topic guides and their interactive examples |
 | `docs/assets/js/play.js` | Predict-first challenges, the digit drawing pad and the 3-D bunny viewer |
 | `docs/assets/js/fx.js`, `docs/assets/css/fx.css` | Motion and visual layer: background, reveals, tilt, counters, chart entrance |
 | `analysis/asda/` | Python estimators (`stats_tools.py`), loaders with documented cleaning, report number writer |

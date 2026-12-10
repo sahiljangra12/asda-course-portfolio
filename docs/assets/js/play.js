@@ -40,7 +40,7 @@
       res.innerHTML = `<div class="pline"><div class="axis"></div><div class="gap" style="left:${pos(g)};width:0"></div><div class="mk you" style="left:${pos(g)}">You ${fmt(g)}<i></i></div><div class="mk truth" style="left:${pos(g)}">Data ${fmt(ans)}<i></i></div><div class="ends"><span>${fmt(P.min)}</span><span>${fmt(P.max)}</span></div></div>
         <div class="verdict"><p><b>${head}</b>The data say <b>${fmt(ans)}</b>; you were ${lvl === 0 ? "within a whisker" : "off by " + fmt(Math.abs(g - ans)).replace(/^-/, "")}.</p><p>${P.why(R)}</p></div>`;
       math(res); requestAnimationFrame(() => requestAnimationFrame(() => { const a = Math.min(g, ans), b = Math.max(g, ans), gp = res.querySelector(".gap"); res.querySelector(".truth").style.left = pos(ans); gp.style.left = pos(a); gp.style.width = ((b - a) / (P.max - P.min) * 100) + "%"; }));
-      box.querySelector(".score").textContent = tally(); btn.textContent = "Try again"; if (lvl === 0) { const r = btn.getBoundingClientRect(); FX.confetti(r.left + r.width / 2, r.top); } });
+      box.querySelector(".score").textContent = tally(); btn.textContent = "Try again"; });
   }
 
   /* ---------- P08: draw a digit ---------- */

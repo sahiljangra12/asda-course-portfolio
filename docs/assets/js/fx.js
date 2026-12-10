@@ -1,20 +1,11 @@
-/* Motion layer: background, cursor glow, scroll progress, reveal on scroll, tilt and spotlight,
+/* Motion layer: background, scroll progress, reveal on scroll,
    number counters, slider fills, page transitions and confetti. Everything respects reduced motion. */
 (function () {
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches, fine = matchMedia("(pointer: fine)").matches;
   document.documentElement.classList.add("fx");
   const add = (tag, cls, html) => { const e = document.createElement(tag); e.className = cls; if (html) e.innerHTML = html; document.body.prepend(e); return e; };
-  add("div", "aurora", "<i></i><i></i><i></i><i></i>"); const glow = fine && !reduce ? add("div", "glow") : null, bar = add("div", "progress");
+  add("div", "aurora", "<i></i><i></i><i></i><i></i>"); const bar = add("div", "progress");
   document.body.insertAdjacentHTML("afterbegin", '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="brandgrad" x1="0" x2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset=".5" stop-color="#818cf8"/><stop offset="1" stop-color="#e879f9"/></linearGradient></defs></svg>');
-
-  /* cursor glow and spotlight / tilt cards */
-  let raf = 0, lastEv = null;
-  window.addEventListener("pointermove", ev => { lastEv = ev; if (!raf) raf = requestAnimationFrame(() => { raf = 0; const e = lastEv;
-    if (glow) { glow.style.setProperty("--gx", e.clientX + "px"); glow.style.setProperty("--gy", e.clientY + "px"); }
-    const card = e.target.closest && e.target.closest(".spot, .tilt"); if (!card) return; const r = card.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
-    card.style.setProperty("--mx", (x * 100).toFixed(1) + "%"); card.style.setProperty("--my", (y * 100).toFixed(1) + "%");
-    if (card.classList.contains("tilt") && !reduce) card.style.transform = `perspective(900px) rotateX(${((0.5 - y) * 7).toFixed(2)}deg) rotateY(${((x - 0.5) * 9).toFixed(2)}deg) translateY(-4px)`; }); }, { passive: true });
-  document.addEventListener("pointerout", e => { const c = e.target.closest && e.target.closest(".tilt"); if (c && !c.contains(e.relatedTarget)) c.style.transform = ""; });
 
   /* scroll progress + header state */
   const onScroll = () => { const h = document.documentElement, max = h.scrollHeight - h.clientHeight; bar.style.setProperty("--sp", max > 0 ? (h.scrollTop / max).toFixed(4) : 0); document.body.classList.toggle("scrolled", h.scrollTop > 30); };
@@ -22,13 +13,12 @@
 
   /* reveal on scroll */
   const io = "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { rootMargin: "0px 0px -4% 0px", threshold: 0 }) : null;
-  const REVEAL = ".page-head > *, .dsh, .rq, .dsdata .dgrid > div, .predict, .xtra, .analysis > .alead, .concepts, .abox, .igrid > div, .repro, .ccard, .dscard, .module, .band .copy, .band .visual, .steps4 a, .stories h2, .stories .rows a, .howto h2, .report, .credits > div, .step, .pager, .marquee";
+  const REVEAL = ".basics li, .terms > div, .fcard, .mistakes li, .tcard, .story, .tmod header, .page-head > *, .dsh, .rq, .dsdata .dgrid > div, .predict, .xtra, .analysis > .alead, .concepts, .abox, .igrid > div, .repro, .ccard, .dscard, .module, .band .copy, .band .visual, .steps4 a, .stories h2, .stories .rows a, .howto h2, .report, .credits > div, .step, .pager, .marquee";
   function reveal(root) { if (!io || reduce) return; root.querySelectorAll(REVEAL).forEach(el => { if (el.classList.contains("rv")) return; el.classList.add("rv");
       const sib = el.parentElement ? [...el.parentElement.children].filter(x => x.matches(REVEAL)) : [], k = Math.min(sib.indexOf(el), 8); el.style.setProperty("--rd", (k > 0 ? k * 70 : 0) + "ms"); io.observe(el); }); }
 
   /* surfaces */
-  function surfaces(root) { root.querySelectorAll(".chartcard, .controls, .tile, .canbox > div, .igrid > div, .quiz, .predict, .xtra, .band .visual, details.concept").forEach(e => e.classList.add("spot"));
-    if (fine) root.querySelectorAll(".dscard, .ccard, .steps4 a").forEach(e => e.classList.add("spot", "tilt")); }
+  function surfaces() { }
 
   /* slider fill */
   const fill = el => { const p = (el.value - el.min) / ((el.max - el.min) || 1) * 100; el.style.setProperty("--p", p + "%"); };

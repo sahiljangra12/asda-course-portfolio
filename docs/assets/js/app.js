@@ -63,11 +63,35 @@
   }
 
   /* ---------- Topics ---------- */
+  const TOP = () => window.TOPICS || {}, allItems = () => M.flatMap((m, mi) => m.items.map(it => ({ ...it, m, mi })));
   function course(target) {
-    main.innerHTML = `<div class="wrap"><div class="page-head"><p class="kicker">Eighteen topics, seven modules</p><h1>Topics</h1><p>What each topic covers, the one formula to keep from it, and the lab where you can try it. Summaries are in my own words.</p></div>
-      <section class="block">${M.map(m => `<div class="module" id="${m.id}" style="${acc(MACC[m.id])}"><header><h2>${m.title}</h2><span>${m.topics}</span></header>
-        ${m.items.map(l => `<article class="topic"><div class="num" aria-label="Topic ${l.n}">${String(l.n).padStart(2, "0")}</div><div><h4>${l.title}</h4><p>${l.summary}</p><div class="links">${l.labs.map(id => `<a class="chip" href="#labs/${id}">${labById[id].title}</a>`).join("")}</div></div><div class="side formula">$$${l.tex}$$</div></article>`).join("")}</div>`).join("")}</section></div>`;
-    math(main); if (target) { const e = document.getElementById(target); if (e) e.scrollIntoView(); }
+    if (target && /^\d+$/.test(target) && TOP()[+target]) return topic(+target);
+    main.innerHTML = `<div class="wrap"><div class="page-head"><p class="kicker">Eighteen topics, seven modules</p><h1>Topics</h1><p>Start here if a word on this site is unfamiliar. Each topic explains the basics in plain words, defines the key terms, works through a real-life example you can change, reads every formula aloud, lists the common mistakes and ends with a check question.</p></div>
+      ${M.map((m, mi) => `<section class="tmod" id="${m.id}" style="${acc(MACC[m.id])}"><header><span class="mnum">Module ${num(mi)}</span><h2>${m.title}</h2><p>${m.blurb}</p></header>
+        <div class="tgrid">${m.items.map(it => { const t = TOP()[it.n] || {}; return `<a class="tcard" href="#topics/${it.n}"><span class="tn">${String(it.n).padStart(2, "0")}</span><h3>${it.title}</h3><p>${t.lede || it.summary}</p><span class="tex">${t.example ? "Example: " + t.example.title : ""}</span><span class="go">Open topic</span></a>`; }).join("")}</div></section>`).join("")}</div>`;
+    if (target) { const e = document.getElementById(target); if (e) e.scrollIntoView(); }
+  }
+  function topic(n) {
+    const items = allItems(), it = items.find(x => x.n === n), t = TOP()[n], m = it.m, i = items.indexOf(it), prev = items[i - 1], next = items[i + 1], ex = t.example;
+    FX.accent(MACC[m.id][1], MACC[m.id][0]);
+    const sec = (id, k, title) => `<h2 class="dsh" id="${id}"><span>${k}</span>${title}</h2>`;
+    main.innerHTML = `<div class="wrap tp"><div class="page-head"><p class="kicker">Topic ${String(n).padStart(2, "0")} · Module ${num(it.mi)} · ${m.title}</p><h1>${it.title}</h1><p class="tlede">${t.lede}</p>
+        <div class="toc" style="margin-top:24px">${items.map(x => `<a class="chip${x.n === n ? " on" : ""}" href="#topics/${x.n}" title="${x.title.replace(/"/g, "")}">T${x.n}</a>`).join("")}</div>
+        <nav class="jump" aria-label="On this page"><a href="#" data-j="basics">Basics</a><a href="#" data-j="terms">Key terms</a><a href="#" data-j="example">Example</a><a href="#" data-j="maths">The maths</a><a href="#" data-j="mistakes">Mistakes</a><a href="#" data-j="check">Check yourself</a></nav></div>
+      ${sec("basics", "01", "The basics")}<ol class="basics">${t.basics.map(b => `<li>${b}</li>`).join("")}</ol>
+      ${sec("terms", "02", "Key terms")}<dl class="terms">${t.terms.map(x => `<div><dt>${x[0]}</dt><dd>${x[1]}</dd></div>`).join("")}</dl>
+      ${sec("example", "03", "Real-life example")}<section class="analysis"><div class="story"><h3>${ex.title}</h3><p>${ex.story}</p></div><div class="abox"></div></section>
+      ${sec("maths", "04", "The maths, in plain words")}<div class="fgrid">${t.formulas.map(x => `<div class="fcard"><div class="formula">$$${x[0]}$$</div><p><b>In words.</b> ${x[1]}</p></div>`).join("")}</div>
+      ${sec("mistakes", "05", "Common mistakes")}<ul class="mistakes">${t.mistakes.map(x => `<li>${x}</li>`).join("")}</ul>
+      ${sec("check", "06", "Check yourself")}<div class="quiz"><p class="q">${t.quiz.q}</p><div class="opts">${t.quiz.options.map((o, k) => `<button type="button" data-i="${k}">${o}</button>`).join("")}</div><p class="why" hidden></p></div>
+      ${sec("more", "", "Keep practising")}<div class="more">${it.labs.map(id => labById[id] ? `<a class="chip" href="#labs/${id}">Lab: ${labById[id].title}</a>` : "").join("")}<a class="chip" href="#concepts">All concepts</a><a class="chip" href="#datasets">Apply it to a dataset</a></div>
+      <nav class="pager" aria-label="Previous and next topic">${prev ? `<a class="prev" href="#topics/${prev.n}"><small>Previous topic</small><span>${prev.title}</span></a>` : `<a class="prev" href="#topics"><small>All topics</small><span>Overview</span></a>`}${next ? `<a class="next" href="#topics/${next.n}"><small>Next topic</small><span>${next.title}</span></a>` : `<a class="next" href="#labs"><small>Finished all 18</small><span>Try the labs</span></a>`}</nav></div>`;
+    math(main); fixHats(main);
+    main.querySelectorAll(".jump a").forEach(a => a.addEventListener("click", e => { e.preventDefault(); const x = document.getElementById(a.dataset.j); if (x) x.scrollIntoView({ behavior: "smooth" }); }));
+    const quiz = main.querySelector(".quiz"); quiz.addEventListener("click", e => { const b = e.target.closest("button"); if (!b || b.disabled) return; const ok = +b.dataset.i === t.quiz.answer;
+      quiz.querySelectorAll("button").forEach(x => { x.disabled = true; if (+x.dataset.i === t.quiz.answer) x.classList.add("right"); else if (x === b) x.classList.add("wrong"); });
+      const w = quiz.querySelector(".why"); w.hidden = false; w.innerHTML = `<b>${ok ? "Correct." : "Not quite."}</b> ${t.quiz.why}`; fixHats(w); });
+    const r = mount(main.querySelector(".abox"), ex); redraw = r;
   }
 
   /* ---------- Labs ---------- */
@@ -218,7 +242,7 @@
       <section class="block credits">
         <div><h3>What this is</h3>
           <p>I built this while taking 413/613 Applied Statistics &amp; Data Science I at Johns Hopkins University in Fall 2026, taught by Prof. Suryanarayana Maddu in the Department of Applied Mathematics and Statistics and the Data Science and AI Institute.</p>
-          <p>Each lab has four parts: the idea in plain words with its formula, a live experiment you control, three missions to try, and one question to check yourself. The labs run in order from a coin toss to logistic regression, and each one links to the next. The Datasets section works through all ten of the course’s final-project datasets with the same methods: each page states a research question and what the data can and cannot establish, lets you chart any variable, runs two or three live analyses that name the topic concepts they use, and ends with interpretation, limitations and a LaTeX report. Each project page also starts with a challenge to predict a key result before you see it, and two pages have live extras: a pad where you draw a digit for ten logistic neurons to read (P08) and a 3-D bunny you can turn (P10). The <a href="#concepts">Concepts</a> page collects every idea with its formula, a plain-words reading and where it is used.</p>
+          <p>The Topics section is the place to start: each of the eighteen topics has a guide with the basics in plain words, key terms, a real-life example you can change, the formulas read aloud and a check question. Each lab has four parts: the idea in plain words with its formula, a live experiment you control, three missions to try, and one question to check yourself. The labs run in order from a coin toss to logistic regression, and each one links to the next. The Datasets section works through all ten of the course’s final-project datasets with the same methods: each page states a research question and what the data can and cannot establish, lets you chart any variable, runs two or three live analyses that name the topic concepts they use, and ends with interpretation, limitations and a LaTeX report. Each project page also starts with a challenge to predict a key result before you see it, and two pages have live extras: a pad where you draw a digit for ten logistic neurons to read (P08) and a 3-D bunny you can turn (P10). The <a href="#concepts">Concepts</a> page collects every idea with its formula, a plain-words reading and where it is used.</p>
           <h3>How it works</h3>
           <p>The course notebooks are in Python. I re-implemented their analyses in plain JavaScript so everything runs in your browser with nothing to install: distributions, the bootstrap, least squares, ridge, cross-validation and Student t quantiles are written from scratch in one small file.</p>
           <p>Topics 16 to 18 added a small machine-learning file: lasso by coordinate descent, ridge, K-fold cross-validation, logistic regression by Newton’s method and a one-hidden-layer network. The lasso reproduces scikit-learn’s coefficients on the Office data to the fifth decimal. Large datasets are pre-summarised by a Python script in the repository; everything you can change on a page is recomputed in your browser.</p>
@@ -250,7 +274,7 @@
     const views = { home, topics: course, labs, datasets, concepts, reports, about }, [view0, arg] = (location.hash.replace(/^#\/?/, "") || "home").split("/"), view = view0 === "course" ? "topics" : view0, v = views[view] ? view : "home";
     document.querySelectorAll("[data-nav]").forEach(a => a.dataset.nav === v ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
     FX.accent(); window.scrollTo(0, 0); views[v](arg); fixHats(main); FX.page(main); FX.enhance(main);
-    document.title = ({ home: "ASDA Lab: learn statistics by running it", topics: "Topics", labs: (labById[arg] || LABS[0]).title, datasets: (DSETS.find(x => x.id === arg) || { title: "Datasets" }).title, concepts: "Concepts", reports: "Data stories", about: "About" })[v] + (v === "home" ? "" : " | ASDA Lab");
+    document.title = ({ home: "ASDA Lab: learn statistics by running it", topics: arg && window.TOPICS && TOPICS[+arg] ? allItems().find(x => x.n === +arg).title : "Topics", labs: (labById[arg] || LABS[0]).title, datasets: (DSETS.find(x => x.id === arg) || { title: "Datasets" }).title, concepts: "Concepts", reports: "Data stories", about: "About" })[v] + (v === "home" ? "" : " | ASDA Lab");
   }
   let rt; window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => redraw && redraw(), 150); });
   window.addEventListener("hashchange", route);
