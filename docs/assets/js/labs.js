@@ -1,4 +1,4 @@
-/* Thirteen interactive labs. Each lab is { controls, state, view(state) -> {tiles, charts, notice} }. */
+/* Fifteen interactive labs. Each lab is { controls, state, view(state) -> {tiles, charts, notice} }. */
 (function () {
   const C = Chart.C, D = window.DATA, f = (v, d = 3) => Number(v).toFixed(d), pct = (v, d = 1) => (100 * v).toFixed(d) + "%";
   const big = v => Math.round(v).toLocaleString("en-US");
@@ -372,7 +372,83 @@
     }
   });
 
-  const ORDER = ["binomial", "nhanes", "quakes", "clt", "test", "horse", "sp500", "bootstrap", "bayes", "gauss2d", "penguins", "diabetes", "polycv"];
+
+  /* ---------- Lecture 17: regularisation as model selection ---------- */
+  const heat = p => { const a = [57, 135, 229], b = [217, 89, 38], t = Math.max(0, Math.min(1, p)); return `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(",")})`; };
+  const LZ = (() => { const X = D.diabetes.X, sc = ML.scaler(X, S.range(0, X.length - 1)); return X.map(sc.apply); })(), LY = D.diabetes.y;
+  const LGRID = { lasso: S.linspace(-1.5, 1.7, 33), ridge: S.linspace(-1, 4, 33) }, LPATH = {};
+  const lpath = kind => LPATH[kind] || (LPATH[kind] = (() => { let warm = null; return LGRID[kind].map(e => { const m = kind === "lasso" ? ML.lasso(LZ, LY, 10 ** e, warm) : ML.ridge(LZ, LY, 10 ** e); warm = m.beta; return { e, beta: m.beta }; }); })());
+  const LCV = {}; const lcv = kind => LCV[kind] || (LCV[kind] = ML.cvPath(D.diabetes.X, LY, kind, LGRID[kind].map(e => 10 ** e), 5, 2026));
+  LABS.push({
+    id: "lasso", group: "Model selection", title: "Ridge or lasso? Paths, sparsity and the diamond", from: "Lectures 16 and 17",
+    intro: "The same 442 diabetes patients and ten standardised predictors, fitted along a whole path of penalties. Ridge shrinks every coefficient smoothly; the lasso sets them to exactly zero one by one. The right-hand picture shows why, with two predictors.",
+    state: { kind: "lasso", e: 0.3 },
+    controls: [
+      { type: "select", key: "kind", label: "Penalty", options: [["lasso", "Lasso, L1: λ‖β‖₁"], ["ridge", "Ridge, L2: λ‖β‖₂²"]] },
+      { type: "range", key: "e", label: "log₁₀ λ", min: -1.5, max: 4, step: 0.1, fmt: v => f(v, 1) }
+    ],
+    view(s) {
+      const kind = s.kind, g = LGRID[kind], e = Math.max(g[0], Math.min(g[g.length - 1], s.e)), lam = 10 ** e, path = lpath(kind), cv = lcv(kind);
+      const m = kind === "lasso" ? ML.lasso(LZ, LY, lam) : ML.ridge(LZ, LY, lam), act = m.beta.filter(b => Math.abs(b) > 1e-8).length, best = cv.reduce((a, b) => b.mse < a.mse ? b : a);
+      const oneSE = cv.filter(d => d.mse <= best.mse + best.se).reduce((a, b) => b.lam > a.lam ? b : a), here = ML.cvPath(D.diabetes.X, LY, kind, [lam], 5, 2026)[0];
+      const pal = [C.blue, C.orange, C.aqua, "#c9a227", "#b06ad9", "#e07aa8", "#6cc3d5", "#9aa4b1", "#ffffff", "#7fbf5a"];
+      const lines = DC.map((c, j) => ({ type: "line", data: path.map(p => ({ x: p.e, y: p.beta[j] })), color: pal[j], width: 1.8, tip: d => `<b>${c}</b> at log₁₀ λ = ${f(d.x, 1)}: ${f(d.y, 1)}` }));
+      /* Two-predictor geometry: bmi and s5, standardised. */
+      const j1 = DC.indexOf("bmi"), j2 = DC.indexOf("s5"), Z2 = LZ.map(r => [r[j1], r[j2]]), n = Z2.length, G = [[0, 0], [0, 0]]; Z2.forEach(z => { G[0][0] += z[0] * z[0]; G[0][1] += z[0] * z[1]; G[1][1] += z[1] * z[1]; }); G[1][0] = G[0][1];
+      const m2o = ML.ridge(Z2, LY, 1e-9).beta, lam2 = kind === "lasso" ? lam : lam, m2 = kind === "lasso" ? ML.lasso(Z2, LY, lam2).beta : ML.ridge(Z2, LY, lam2).beta;
+      const q = b => { const d = [b[0] - m2o[0], b[1] - m2o[1]]; return d[0] * (G[0][0] * d[0] + G[0][1] * d[1]) + d[1] * (G[1][0] * d[0] + G[1][1] * d[1]); };
+      const tr = G[0][0] + G[1][1], det = G[0][0] * G[1][1] - G[0][1] ** 2, l1 = tr / 2 + Math.sqrt(tr * tr / 4 - det), l2 = tr / 2 - Math.sqrt(tr * tr / 4 - det), ang = Math.atan2(l1 - G[0][0], G[0][1]);
+      const ell = c => S.linspace(0, 2 * Math.PI, 120).map(t => { const a = Math.sqrt(c / l1) * Math.cos(t), b = Math.sqrt(c / l2) * Math.sin(t); return { x: m2o[0] + a * Math.cos(ang) - b * Math.sin(ang), y: m2o[1] + a * Math.sin(ang) + b * Math.cos(ang) }; });
+      const t1 = Math.abs(m2[0]) + Math.abs(m2[1]), t2 = Math.hypot(m2[0], m2[1]), c0 = q(m2);
+      const ball = kind === "lasso" ? [{ x: t1, y: 0 }, { x: 0, y: t1 }, { x: -t1, y: 0 }, { x: 0, y: -t1 }, { x: t1, y: 0 }] : S.linspace(0, 2 * Math.PI, 100).map(t => ({ x: t2 * Math.cos(t), y: t2 * Math.sin(t) }));
+      const R = Math.max(Math.abs(m2o[0]), Math.abs(m2o[1]), kind === "lasso" ? t1 : t2) * 1.15;
+      return {
+        tiles: [{ k: "λ", v: Number(lam.toPrecision(3)).toString(), s: kind === "lasso" ? "objective (1/2n)RSS + λ‖β‖₁" : "objective RSS + λ‖β‖₂²" }, { k: "Active predictors s(λ)", v: `${act} of 10`, s: kind === "lasso" ? "coefficients not exactly 0" : "ridge never reaches exactly 0" }, { k: "5-fold CV RMSE here", v: f(Math.sqrt(here.mse), 2) }, { k: "λ with lowest CV error", v: Number(best.lam.toPrecision(3)).toString(), s: `RMSE ${f(Math.sqrt(best.mse), 2)}` }, { k: "One-standard-error λ", v: Number(oneSE.lam.toPrecision(3)).toString(), s: "largest λ within 1 SE of the best" }],
+        charts: [
+          { title: `${kind === "lasso" ? "Lasso" : "Ridge"} coefficient paths`, sub: "Each line is one standardised predictor; the dashed line is your λ.", spec: { h: 340, x: { label: "log₁₀ λ", domain: [g[0], g[g.length - 1]] }, y: { label: "Coefficient (per SD)" }, layers: [{ type: "hline", y: 0, color: C.muted, dash: "" }, ...lines, { type: "vline", x: e, color: C.ink }], legend: DC.map((c, j) => ({ label: c, color: pal[j], kind: "line" })) } },
+          { title: "Why the lasso hits zero", sub: "Two predictors (bmi, s5). Solid ellipse: equal-RSS contour through the penalised solution; dashed: larger contours reaching the axes. Shape: the constraint region of the same size.", spec: { h: 340, equal: true, x: { label: "β bmi", domain: [-R, R] }, y: { label: "β s5" }, layers: [{ type: "hline", y: 0, color: C.muted, dash: "" }, { type: "vline", x: 0, color: C.muted, dash: "" }, { type: "path", data: ball, color: C.orange, closed: true, fill: C.orange, width: 2 }, { type: "path", data: ell(c0), color: C.ink, closed: true, width: 1.5 }, { type: "path", data: ell(Math.min(q([m2o[0], 0]), q([0, m2o[1]]))), color: C.muted, closed: true, dash: "4 4" }, { type: "path", data: ell(Math.max(q([m2o[0], 0]), q([0, m2o[1]]))), color: C.muted, closed: true, dash: "4 4" }, { type: "dots", data: [{ x: m2o[0], y: m2o[1] }], color: C.ink, r: 5, opacity: 1, tip: () => `Least squares: (${f(m2o[0], 1)}, ${f(m2o[1], 1)})` }, { type: "dots", data: [{ x: m2[0], y: m2[1] }], color: C.orange, r: 6, opacity: 1, tip: () => `${kind}: (${f(m2[0], 1)}, ${f(m2[1], 1)})` }], legend: [{ label: kind === "lasso" ? "L1 diamond" : "L2 circle", color: C.orange, kind: "line" }, { label: "RSS contours", color: C.ink, kind: "line" }] } },
+          { wide: true, title: "Choosing λ is itself model selection", sub: "5-fold cross-validated error along the path, with ±1 SE across folds. Training error alone would always pick λ = 0.", spec: { h: 240, x: { label: "log₁₀ λ", domain: [g[0], g[g.length - 1]] }, y: { label: "CV RMSE" }, layers: [{ type: "area", data: cv.map(d => ({ x: Math.log10(d.lam), y: Math.sqrt(d.mse + d.se), y0: Math.sqrt(Math.max(0, d.mse - d.se)) })), color: C.blue, opacity: 0.18 }, { type: "line", data: cv.map(d => ({ x: Math.log10(d.lam), y: Math.sqrt(d.mse) })), color: C.blue, tip: d => `log₁₀ λ = ${f(d.x, 1)}: CV RMSE ${f(d.y, 2)}` }, { type: "vline", x: Math.log10(best.lam), color: C.aqua }, { type: "vline", x: Math.log10(oneSE.lam), color: C.orange }, { type: "vline", x: e, color: C.ink }], legend: [{ label: "CV RMSE", color: C.blue, kind: "line" }, { label: "lowest", color: C.aqua, kind: "dash" }, { label: "one-SE rule", color: C.orange, kind: "dash" }] } }
+        ],
+        notice: kind === "lasso" ? `At this λ the lasso keeps ${DC.filter((c, j) => Math.abs(m.beta[j]) > 1e-8).join(", ") || "nothing"}. In the right panel, the diamond's corners sit on the axes, so the growing RSS ellipse often first touches a corner, where one coefficient is exactly zero. Push λ up and watch s5 or bmi land on an axis. s1 and s2 are correlated at 0.90: the lasso tends to keep one and drop the other, so do not read the choice as proof the dropped one does not matter.` : "Ridge shrinks every coefficient toward zero but none of them reaches it, because the circle has no corners: the touching point is almost never on an axis. In Bayesian terms ridge is a Gaussian prior on β and the lasso a Laplace prior, which is sharper at zero; λ = σ²/τ² for ridge."
+      };
+    }
+  });
+
+  /* ---------- Lecture 18: logistic regression and one hidden layer ---------- */
+  const blobs = (() => { const r = S.rng(7), X = [], y = []; for (let i = 0; i < 220; i++) { const c = i % 2; X.push(c ? [r.normal(1.2, 1), r.normal(1.4, 1)] : [r.normal(-0.8, 1), r.normal(-1, 1)]); y.push(c); } return { X, y }; })();
+  const xorD = (() => { const r = S.rng(4), X = [], y = []; [[0, 0, 0], [0, 1, 1], [1, 0, 1], [1, 1, 0]].forEach(([a, b, l]) => { for (let i = 0; i < 60; i++) { X.push([a + r.normal(0, 0.13), b + r.normal(0, 0.13)]); y.push(l); } }); return { X, y }; })();
+  const NETS = {}; const net = (m, seed) => NETS[m + "-" + seed] || (NETS[m + "-" + seed] = ML.mlp(xorD.X, xorD.y, m, seed, 2500, 0.6));
+  LABS.push({
+    id: "logistic", group: "Model selection", title: "Logistic regression and why XOR needs a hidden layer", from: "Lecture 18",
+    intro: "A binary outcome changes the model: Bernoulli instead of Gaussian, cross-entropy instead of squared error, and a sigmoid that turns a linear score into a probability. Move the threshold, then switch to XOR and add hidden neurons.",
+    state: { data: "blobs", c: 0.5, m: 0, seed: 1 },
+    controls: [
+      { type: "select", key: "data", label: "Data", options: [["blobs", "Two clouds (linearly separable-ish)"], ["xor", "XOR: opposite corners"]] },
+      { type: "range", key: "c", label: "Classification threshold c", min: 0.05, max: 0.95, step: 0.05, fmt: v => f(v, 2) },
+      { type: "range", key: "m", label: "Hidden neurons (0 = logistic regression)", min: 0, max: 6, step: 1 },
+      { type: "button", label: "New starting weights", act: s => s.seed++ }
+    ],
+    view(s) {
+      const D2 = s.data === "xor" ? xorD : blobs, X = D2.X, y = D2.y, lo = s.data === "xor" ? [-0.5, -0.5] : [-4, -4], hi = s.data === "xor" ? [1.5, 1.5] : [4.5, 4.5];
+      const lr = ML.logistic(X, y), model = s.m ? net(s.m, s.seed) : lr, p = X.map(x => model.prob(x)), cf = ML.confusion(y, p, s.c), ce = -model.ll / X.length;
+      const G = 44, cells = []; for (let i = 0; i < G; i++) for (let j = 0; j < G; j++) { const x0 = lo[0] + (hi[0] - lo[0]) * i / G, y0 = lo[1] + (hi[1] - lo[1]) * j / G, w = (hi[0] - lo[0]) / G, hgt = (hi[1] - lo[1]) / G, pp = model.prob([x0 + w / 2, y0 + hgt / 2]); cells.push({ x0, x1: x0 + w, y0, y1: y0 + hgt, x: x0, y: y0, p: pp, color: heat(pp), op: 1 }); }
+      const [b0, b1, b2] = lr.w, thr = Math.log(s.c / (1 - s.c)), bx = S.linspace(lo[0], hi[0], 50).map(x => ({ x, y: (thr - b0 - b1 * x) / b2 })).filter(d => d.y >= lo[1] && d.y <= hi[1]);
+      const layers = [{ type: "cells", data: cells.map(c => ({ ...c, color: c.p >= s.c ? heat(0.75 + 0.25 * c.p) : heat(0.25 * c.p) })), tip: d => `P(Y = 1 | x) = ${f(d.p, 3)}` }];
+      if (!s.m) layers.push({ type: "path", data: bx, color: C.ink, width: 2.5 });
+      layers.push({ type: "dots", data: X.map((x, i) => ({ x: x[0], y: x[1], color: y[i] ? "#ffd6c4" : "#cfe3ff", c: y[i], p: p[i] })), r: 3.4, opacity: 0.95, tip: d => `class ${d.c}, fitted P(Y = 1) = ${f(d.p, 3)}` });
+      const etas = X.map(x => b0 + b1 * x[0] + b2 * x[1]), sig = S.linspace(-8, 8, 160).map(z => ({ x: z, y: ML.sigmoid(z) }));
+      return {
+        tiles: [{ k: "Model", v: s.m ? `${s.m} hidden + 1 output` : "One sigmoid neuron", s: s.m ? `${s.m * 3 + s.m + 1} weights` : "3 weights: β₀, β₁, β₂" }, { k: `Accuracy at c = ${f(s.c, 2)}`, v: pct(cf.acc) }, { k: "Cross-entropy per point", v: f(ce, 3), s: "−ℓ/n; lower is better" }, { k: "True positive rate", v: pct(cf.tpr), s: `false positive rate ${pct(cf.fpr)}` }, { k: "Logistic boundary", v: `${f(b0, 2)} + ${f(b1, 2)}x₁ + ${f(b2, 2)}x₂`, s: `= log(c/(1−c)) = ${f(thr, 2)}` }],
+        charts: [
+          { title: s.m ? "A hidden layer bends the boundary" : "One neuron, one straight line", sub: "Colour: fitted probability; the darker split is the threshold. Dots: data (orange = class 1).", spec: { h: 380, x: { label: "x₁", domain: lo.length && [lo[0], hi[0]] }, y: { label: "x₂", domain: [lo[1], hi[1]] }, layers } },
+          { title: "The sigmoid turns a score into a probability", sub: "Each data point placed at its logistic score η = β₀ + β₁x₁ + β₂x₂.", spec: { h: 380, x: { label: "η", domain: [-8, 8] }, y: { label: "σ(η)", domain: [-0.05, 1.05] }, layers: [{ type: "hline", y: s.c, color: C.muted }, { type: "vline", x: thr, color: C.muted }, { type: "line", data: sig, color: C.ink }, { type: "dots", data: etas.map((z, i) => ({ x: Math.max(-8, Math.min(8, z)), y: y[i] ? 1 : 0, color: y[i] ? C.orange : C.blue })), r: 3, opacity: 0.5, ring: false }] } }
+        ],
+        notice: s.data === "xor" && !s.m ? `Logistic regression on XOR is stuck near ${pct(ML.confusion(y, X.map(lr.prob), 0.5).acc)} accuracy. No choice of β₀, β₁, β₂ helps, because its 0.5-contour is always the line β₀ + β₁x₁ + β₂x₂ = 0 and no line puts both orange corners on one side. Add two hidden neurons.` : s.data === "xor" ? `With ${s.m} hidden tanh neurons the output is σ(c₀ + Σ cₖ hₖ(x)); each hₖ is its own line, and combining them carves out a region no single line can. Training is numerical (gradient descent on cross-entropy), so a different start can land in a worse spot: try “New starting weights”.` : "Changing c moves the boundary line parallel to itself, since σ(η) = c means η = log(c/(1−c)). The probability model is unchanged; only the decision rule moves. A lower c catches more of class 1 at the cost of more false alarms."
+      };
+    }
+  });
+
+  const ORDER = ["binomial", "nhanes", "quakes", "clt", "test", "horse", "sp500", "bootstrap", "bayes", "gauss2d", "penguins", "diabetes", "polycv", "lasso", "logistic"];
   LABS.sort((p, q) => ORDER.indexOf(p.id) - ORDER.indexOf(q.id));
 
   window.LABS = LABS;

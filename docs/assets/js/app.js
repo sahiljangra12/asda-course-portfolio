@@ -1,25 +1,27 @@
 /* Router, page templates and the lab engine. */
 (function () {
-  const main = document.getElementById("main"), LABS = window.LABS, LEARN = window.LEARN, M = window.COURSE.modules, labById = Object.fromEntries(LABS.map(l => [l.id, l]));
+  const main = document.getElementById("main"), DSETS = window.DATASETS, LABS = window.LABS, LEARN = window.LEARN, M = window.COURSE.modules, labById = Object.fromEntries(LABS.map(l => [l.id, l]));
   const num = i => String(i + 1).padStart(2, "0");
   const math = el => window.renderMathInElement && renderMathInElement(el, { delimiters: [{ left: "$$", right: "$$", display: true }, { left: "\\(", right: "\\)", display: false }], throwOnError: false });
   const tilesHtml = t => t.length ? `<div class="tiles">${t.map(x => `<div class="tile"><div class="k">${x.k}</div><div class="v">${x.v}</div>${x.s ? `<div class="s">${x.s}</div>` : ""}</div>`).join("")}</div>` : "";
   let redraw = null, stopHero = null;
-  const BANDS = { m1: { labs: ["binomial", "nhanes", "quakes"], show: ["binomial", 0] }, m2: { labs: ["clt"], show: ["clt", 1] }, m3: { labs: ["test"], show: ["test", 0] }, m4: { labs: ["horse", "sp500", "bootstrap", "bayes", "gauss2d"], show: ["bayes", 0] }, m5: { labs: ["penguins", "diabetes"], show: ["penguins", 0] }, m6: { labs: ["polycv"], show: ["polycv", 1] } };
+  const BANDS = { m1: { labs: ["binomial", "nhanes", "quakes"], show: ["binomial", 0] }, m2: { labs: ["clt"], show: ["clt", 1] }, m3: { labs: ["test"], show: ["test", 0] }, m4: { labs: ["horse", "sp500", "bootstrap", "bayes", "gauss2d"], show: ["bayes", 0] }, m5: { labs: ["penguins", "diabetes"], show: ["penguins", 0] }, m6: { labs: ["polycv", "lasso"], show: ["lasso", 0] }, m7: { labs: ["logistic"], show: ["logistic", 0] } };
 
   /* ---------- Home ---------- */
   function home() {
     const R = window.REPORTS();
     main.innerHTML = `<section class="hero"><canvas id="hero" aria-hidden="true"></canvas>
         <div class="inner"><p class="kicker">Applied statistics, hands on</p><h1>Learn statistics by running it</h1>
-          <p class="lede">Thirteen labs you can steer, from a coin toss to ridge regression. Move a slider, see the mathematics respond, on real data.</p>
+          <p class="lede">Fifteen labs you can steer, from a coin toss to logistic regression, and all ten of the course's project datasets worked through. Move a slider, see the mathematics respond, on real data.</p>
           <div class="btnrow"><a class="btn solid" href="#labs/${LABS[0].id}">Start lab 01</a><a class="btn" href="#labs">All labs</a></div></div>
         <p class="cap">Each dot is the mean of 30 random draws. The pile is the central limit theorem.</p></section>
-      <div class="stats"><div><b>${LABS.length}</b><span>Interactive labs</span></div><div><b>16</b><span>Lectures covered</span></div><div><b>8</b><span>Real datasets</span></div><div><b>0</b><span>Installs needed</span></div></div>
+      <div class="stats"><div><b>${LABS.length}</b><span>Interactive labs</span></div><div><b>18</b><span>Lectures covered</span></div><div><b>${DSETS.length + 8}</b><span>Real datasets</span></div><div><b>0</b><span>Installs needed</span></div></div>
       ${M.map((m, i) => { const b = BANDS[m.id]; return `<section class="band"><div class="copy"><p class="kicker">Module ${num(i)} / ${m.lectures}</p><h2>${m.title}</h2><p>${m.blurb}</p>
           <div class="links">${b.labs.map(id => `<a href="#labs/${id}">${labById[id].title}<span>Lab ${num(LABS.indexOf(labById[id]))}</span></a>`).join("")}</div>
           <a class="btn" href="#labs/${b.labs[0]}">Open the lab</a></div>
         <div class="visual"><p class="cap"><span>${labById[b.show[0]].title}</span><span>Live</span></p><div class="plot" data-lab="${b.show[0]}" data-i="${b.show[1]}"></div></div></section>`; }).join("")}
+      <section class="stories"><p class="kicker">The instructor's ten project datasets, plus the Lecture 16 data</p><h2>Datasets</h2>
+        <div class="rows">${DSETS.map(x => `<a href="#datasets/${x.id}"><span class="n">${x.code}</span><span class="t">${x.title}</span><span class="go">Explore</span></a>`).join("")}</div></section>
       <section class="stories"><p class="kicker">Six short investigations</p><h2>Data stories</h2>
         <div class="rows">${R.map((r, i) => `<a href="#reports/${r.id}"><span class="n">${num(i)}</span><span class="t">${r.title}</span><span class="go">Read</span></a>`).join("")}</div></section>`;
     const draw = () => main.querySelectorAll(".band .plot").forEach(p => { const lab = labById[p.dataset.lab], v = lab.view(JSON.parse(JSON.stringify(lab.state)), () => {}), c = v.charts[+p.dataset.i]; Chart.draw(p, { ...c.spec, h: 360, title: c.title }); });
@@ -47,7 +49,7 @@
 
   /* ---------- Lectures ---------- */
   function course(target) {
-    main.innerHTML = `<div class="wrap"><div class="page-head"><p class="kicker">Sixteen lectures, six modules</p><h1>Lectures</h1><p>What each lecture covers, the one formula to keep from it, and the lab where you can try it. Summaries are in my own words.</p></div>
+    main.innerHTML = `<div class="wrap"><div class="page-head"><p class="kicker">Eighteen lectures, seven modules</p><h1>Lectures</h1><p>What each lecture covers, the one formula to keep from it, and the lab where you can try it. Summaries are in my own words.</p></div>
       <section class="block">${M.map(m => `<div class="module" id="${m.id}"><header><h2>${m.title}</h2><span>${m.lectures}</span></header>
         ${m.items.map(l => `<article class="lecture"><div class="num" aria-label="Lecture ${l.n}">${String(l.n).padStart(2, "0")}</div><div><h4>${l.title}</h4><p>${l.summary}</p><div class="links">${l.labs.map(id => `<a class="chip" href="#labs/${id}">${labById[id].title}</a>`).join("")}</div></div><div class="side formula">$$${l.tex}$$</div></article>`).join("")}</div>`).join("")}</section></div>`;
     math(main); if (target) { const e = document.getElementById(target); if (e) e.scrollIntoView(); }
@@ -101,15 +103,59 @@
     draw(); redraw = draw; if (target) { const e = document.getElementById(target); if (e) e.scrollIntoView(); }
   }
 
+
+  /* ---------- Datasets ---------- */
+  function mount(box, A) {
+    const s = A._state || (A._state = JSON.parse(JSON.stringify(A.state)));
+    box.innerHTML = `<div class="controls"${A.controls.length ? "" : " hidden"}></div><div class="out"></div>`; const cbox = box.querySelector(".controls"), out = box.querySelector(".out");
+    function render() {
+      if (!document.body.contains(out)) return; let v; try { v = A.view(s); } catch (e) { console.error(e); out.innerHTML = `<div class="status">This analysis could not run: ${e.message}</div>`; return; }
+      out.innerHTML = (v.status ? `<div class="status" role="status">${v.status}</div>` : "") + tilesHtml(v.tiles || []) + `<div class="charts ${v.charts.length === 1 ? "one" : ""}">${v.charts.map((c, i) => `<div class="chartcard ${c.wide ? "wide" : ""}"><h4>${c.title}</h4><p class="sub">${c.sub || ""}</p><div class="plot" data-i="${i}"></div></div>`).join("")}</div>` + (v.notice ? `<div class="notice"><p>${v.notice}</p></div>` : "");
+      out.querySelectorAll(".plot").forEach(p => Chart.draw(p, { ...v.charts[+p.dataset.i].spec, title: v.charts[+p.dataset.i].title })); fixHats(out);
+    }
+    render();
+    A.controls.forEach((c, i) => { const d = document.createElement("div"); d.className = "ctl"; const cid = `a-${Math.random().toString(36).slice(2, 8)}-${i}`;
+      if (c.type === "range") { const fm = c.fmt || (v => v); d.innerHTML = `<label for="${cid}">${c.label}<output>${fm(s[c.key])}</output></label><input id="${cid}" type="range" min="${c.min}" max="${c.max}" step="${c.step}" value="${s[c.key]}">`; let t; d.querySelector("input").addEventListener("input", e => { s[c.key] = +e.target.value; d.querySelector("output").textContent = fm(s[c.key]); clearTimeout(t); t = setTimeout(render, 60); }); }
+      else if (c.type === "select") { d.innerHTML = `<label for="${cid}">${c.label}</label><select id="${cid}">${c.options.map(o => `<option value="${o[0]}" ${String(s[c.key]) === String(o[0]) ? "selected" : ""}>${o[1]}</option>`).join("")}</select>`; d.querySelector("select").addEventListener("change", e => { s[c.key] = e.target.value; render(); }); }
+      else if (c.type === "button") { d.innerHTML = `<button class="btn small" type="button">${c.label}</button>`; d.querySelector("button").addEventListener("click", () => { c.act(s); render(); }); }
+      cbox.appendChild(d); });
+    fixHats(cbox); return render;
+  }
+  function datasets(id) {
+    const ds = DSETS.find(x => x.id === id);
+    if (!ds) {
+      main.innerHTML = `<div class="wrap"><div class="page-head"><p class="kicker">From the course page, worked with course methods only</p><h1>Datasets</h1><p>The instructor offered ten datasets for the final project. Each one is worked here with methods from Lectures 1 to 18: the story behind the data, what one row means, and two or three analyses you can steer. The last entry is the Office data from the Lecture 16 lasso notebook.</p></div>
+        <section class="block dsgrid">${DSETS.map(x => `<a class="dscard" href="#datasets/${x.id}"><span class="code">${x.code}</span><h3>${x.title}</h3><p>${x.q}</p><span class="m">${x.methods.map(m => m[0]).join(" · ")}</span></a>`).join("")}</section></div>`;
+      return;
+    }
+    const i = DSETS.indexOf(ds), prev = DSETS[i - 1], next = DSETS[i + 1];
+    main.innerHTML = `<div class="wrap"><div class="page-head"><p class="kicker">Dataset ${ds.code}${ds.extra ? " · lecture example" : " · final-project dataset"}</p><h1>${ds.title}</h1><p>${ds.q}</p>
+        <div class="toc" style="margin-top:22px">${DSETS.map(x => `<a class="chip${x === ds ? " on" : ""}" href="#datasets/${x.id}">${x.code}</a>`).join("")}</div></div>
+      <section class="block dsintro"><div><h3>The story</h3><p>${ds.story}</p><p class="src">Source: <a href="${ds.source.url}" rel="noopener">${ds.source.name}</a></p></div>
+        <div><h3>Course methods used</h3><ul class="mlist">${ds.methods.map(m => `<li><b>${m[0]}</b>${m[1]}</li>`).join("")}</ul></div></section>
+      <div class="dsbody"><div class="status" role="status">Loading the data…</div></div>
+      <nav class="pager" aria-label="Previous and next dataset">${prev ? `<a class="prev" href="#datasets/${prev.id}"><small>Previous dataset</small><span>${prev.title}</span></a>` : `<a class="prev" href="#datasets"><small>All datasets</small><span>Overview</span></a>`}${next ? `<a class="next" href="#datasets/${next.id}"><small>Next dataset</small><span>${next.title}</span></a>` : `<a class="next" href="#labs"><small>Back to</small><span>The labs</span></a>`}</nav></div>`;
+    const body = main.querySelector(".dsbody");
+    ML.load(ds.id).then(d => {
+      if (!document.body.contains(body)) return;
+      const As = ds._an || (ds._an = ds.analyses(d)), renders = [];
+      body.innerHTML = tilesHtml(ds.facts(d)).replace('class="tiles"', 'class="tiles facts"') + As.map((A, k) => `<section class="step analysis"><h3>${String(k + 1).padStart(2, "0")} · ${A.title}</h3><p class="alead"><span>${A.lectures}</span>${A.intro}</p><div class="abox" data-k="${k}"></div></section>`).join("");
+      fixHats(body); math(body);
+      body.querySelectorAll(".abox").forEach(b => renders.push(mount(b, As[+b.dataset.k])));
+      redraw = () => renders.forEach(r => r());
+    }).catch(e => { body.innerHTML = `<div class="status">The data file for ${ds.code} is not available yet (${e.message}).</div>`; });
+  }
+
   /* ---------- About ---------- */
   function about() {
     main.innerHTML = `<div class="wrap"><div class="page-head"><p class="kicker">Who, what, and where the data come from</p><h1>About</h1><p>ASDA Lab is a place to learn statistics by changing things and watching what happens.</p></div>
       <section class="block credits">
         <div><h3>What this is</h3>
           <p>I built this while taking 413/613 Applied Statistics &amp; Data Science I at Johns Hopkins University in Fall 2026, taught by Prof. Suryanarayana Maddu in the Department of Applied Mathematics and Statistics and the Data Science and AI Institute.</p>
-          <p>Each lab has four parts: the idea in plain words with its formula, a live experiment you control, three missions to try, and one question to check yourself. The labs run in order from a coin toss to model selection, and each one links to the next.</p>
+          <p>Each lab has four parts: the idea in plain words with its formula, a live experiment you control, three missions to try, and one question to check yourself. The labs run in order from a coin toss to logistic regression, and each one links to the next. The Datasets section works through all ten of the course’s final-project datasets with the same methods.</p>
           <h3>How it works</h3>
           <p>The course notebooks are in Python. I re-implemented their analyses in plain JavaScript so everything runs in your browser with nothing to install: distributions, the bootstrap, least squares, ridge, cross-validation and Student t quantiles are written from scratch in one small file.</p>
+          <p>Lectures 16 to 18 added a small machine-learning file: lasso by coordinate descent, ridge, K-fold cross-validation, logistic regression by Newton’s method and a one-hidden-layer network. The lasso reproduces scikit-learn’s coefficients on the Office data to the fifth decimal. Large datasets are pre-summarised by a Python script in the repository; everything you can change on a page is recomputed in your browser.</p>
           <p>The results were checked against the notebook outputs. The penguin regression gives an intercept of −5780.83 g and a slope of 49.69 g/mm, and the ten-predictor diabetes model reproduces every coefficient and standard error to the printed precision. Simulations use a seeded random number generator, so results change only when you ask for a new sample.</p>
           <h3>What is not here</h3>
           <p>The lecture notes, assignments, solutions and exams belong to the course and are not posted. The ideas, the examples and the choice of datasets are Prof. Maddu's; any mistakes in this re-implementation are mine.</p></div>
@@ -124,6 +170,8 @@
             <li><b>Diabetes progression.</b> Efron, Hastie, Johnstone and Tibshirani (2004), as distributed with scikit-learn; predictors are standardised.</li>
             <li><b>Iris.</b> Fisher (1936), measurements by Edgar Anderson.</li>
           </ul>
+          <h3>Project datasets</h3>
+          <p>The ten datasets the course offered for the final project, downloaded from the original sources the starter notebooks use: Concrete, Airfoil, Air Quality, Online Retail and Auto MPG from the UCI Machine Learning Repository; Hillstrom’s MineThatData email experiment; Project STAR via the R package AER; handwritten digits via scikit-learn; the Kepler cumulative table from the NASA Exoplanet Archive; and the bunny from the Stanford 3D Scanning Repository. The Office data (Lecture 16) combine the schrute transcripts with TidyTuesday’s IMDb ratings. Each dataset page names and links its source.</p>
           <h3>Built with</h3>
           <p>Hand-written HTML, CSS and JavaScript. Charts are drawn as SVG without a charting library. Formulas are set with KaTeX; the typeface is Barlow.</p>
           <p><a class="btn small" href="https://github.com/sahiljangra12/asda-course-portfolio">Source on GitHub</a></p></div>
@@ -133,10 +181,10 @@
   /* ---------- Router ---------- */
   function route() {
     if (stopHero) { stopHero(); stopHero = null; } redraw = null;
-    const views = { home, course, labs, reports, about }, [view, arg] = (location.hash.replace(/^#\/?/, "") || "home").split("/"), v = views[view] ? view : "home";
+    const views = { home, course, labs, datasets, reports, about }, [view, arg] = (location.hash.replace(/^#\/?/, "") || "home").split("/"), v = views[view] ? view : "home";
     document.querySelectorAll("[data-nav]").forEach(a => a.dataset.nav === v ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
     window.scrollTo(0, 0); views[v](arg); fixHats(main);
-    document.title = ({ home: "ASDA Lab: learn statistics by running it", course: "Lectures", labs: (labById[arg] || LABS[0]).title, reports: "Data stories", about: "About" })[v] + (v === "home" ? "" : " | ASDA Lab");
+    document.title = ({ home: "ASDA Lab: learn statistics by running it", course: "Lectures", labs: (labById[arg] || LABS[0]).title, datasets: (DSETS.find(x => x.id === arg) || { title: "Datasets" }).title, reports: "Data stories", about: "About" })[v] + (v === "home" ? "" : " | ASDA Lab");
   }
   let rt; window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => redraw && redraw(), 150); });
   window.addEventListener("hashchange", route);

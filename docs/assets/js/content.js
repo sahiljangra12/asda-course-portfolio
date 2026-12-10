@@ -1,4 +1,4 @@
-/* Course structure: six modules, sixteen lectures. Summaries are written in my own words. */
+/* Course structure: seven modules, eighteen lectures. Summaries are written in my own words. */
 window.COURSE = {
   modules: [
     { id: "m1", title: "Probability foundations", lectures: "Lectures 1 to 3", blurb: "Counting, conditional probability, random variables and the binomial family.",
@@ -33,7 +33,12 @@ window.COURSE = {
     { id: "m6", title: "Model selection and regularisation", lectures: "Lectures 15 and 16", blurb: "Subset search, AIC and BIC, the one-standard-error rule, ridge against lasso.",
       items: [
         { n: 15, title: "Model selection", summary: "Best-subset, forward and backward search over candidate predictors; adjusted R², AIC and BIC as corrections for the optimism of training error; cross-validation with the one-standard-error rule; and the difference between predicting well and finding the true model.", tex: "\\mathrm{AIC}=2k-2\\hat\\ell,\\qquad \\mathrm{BIC}=k\\ln n-2\\hat\\ell", labs: ["polycv"] },
-        { n: 16, title: "Ridge and lasso", summary: "Controlling the size of the coefficients instead of the number of predictors. Why the lasso's corner-shaped constraint sets coefficients exactly to zero, how the two penalties correspond to Gaussian and Laplace priors, and why scaling has to happen inside each fold.", tex: "\\min_{\\boldsymbol\\beta}\\;\\lVert\\mathbf y-X\\boldsymbol\\beta\\rVert_2^{2}+\\lambda\\lVert\\boldsymbol\\beta\\rVert_1", labs: ["diabetes", "polycv"] }
+        { n: 16, title: "Ridge and lasso", summary: "Controlling the size of the coefficients instead of the number of predictors. Why the lasso's corner-shaped constraint sets coefficients exactly to zero, how the two penalties correspond to Gaussian and Laplace priors, and why scaling has to happen inside each fold.", tex: "\\min_{\\boldsymbol\\beta}\\;\\lVert\\mathbf y-X\\boldsymbol\\beta\\rVert_2^{2}+\\lambda\\lVert\\boldsymbol\\beta\\rVert_1", labs: ["diabetes", "polycv", "lasso"] }
+      ] },
+    { id: "m7", title: "Regularisation and classification", lectures: "Lectures 17 and 18", blurb: "The penalty as a prior and as model selection, then binary outcomes: logistic regression and the first neural network.",
+      items: [
+        { n: 17, title: "Regularisation as model selection", summary: "Each λ gives a different model, so choosing λ is model selection. The penalty is a negative log-prior: a Gaussian prior gives ridge, a Laplace prior gives the lasso. The diamond-shaped L1 constraint has corners on the axes, which is why the lasso sets coefficients exactly to zero and ridge does not. Standardise first, be careful with correlated predictors, and pick λ by cross-validation along the regularisation path.", tex: "-\\log p(\\boldsymbol\\beta)\;\\Rightarrow\;\\lambda=\\frac{\\sigma^{2}}{\\tau^{2}}\\ \\text{(Gaussian prior, ridge)},\\qquad \\lambda=\\frac{2\\sigma^{2}}{b}\\ \\text{(Laplace prior, lasso)}", labs: ["lasso", "diabetes"] },
+        { n: 18, title: "Logistic regression and neural networks", summary: "For a binary response the conditional mean is a probability. Keep the linear score, pass it through the sigmoid, and replace the Gaussian with a Bernoulli model: maximum likelihood becomes minimising cross-entropy, solved numerically. The decision boundary is always a straight line (a hyperplane), so one logistic unit cannot solve XOR. Several hidden units, each its own line, combined by an output unit, can: a multilayer perceptron.", tex: "\\pi(\\mathbf x)=\\sigma(\\beta_0+\\mathbf x^{\\top}\\boldsymbol\\beta),\\qquad \\pi(\\mathbf x)=c\\iff\\beta_0+\\mathbf x^{\\top}\\boldsymbol\\beta=\\log\\frac{c}{1-c}", labs: ["logistic"] }
       ] }
   ]
 };

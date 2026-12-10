@@ -26,17 +26,18 @@
   function draw(host, spec) {
     host = typeof host === "string" ? document.querySelector(host) : host; if (!host) return;
     const W = Math.max(280, host.clientWidth || 600), H = spec.h || 280;
-    const m = { t: 12, r: 14, b: spec.x && spec.x.label ? 44 : 28, l: spec.y && spec.y.label ? 58 : 46 };
+    const m = { t: 12, r: 14, b: spec.x && spec.x.label ? 44 : 28, l: spec.ml || (spec.y && spec.y.label ? 58 : 46) };
     host.innerHTML = "";
     if (spec.legend && spec.legend.length > 1) { const lg = document.createElement("div"); lg.className = "legend";
       spec.legend.forEach(i => { const s = document.createElement("span"); s.innerHTML = `<i class="sw ${i.kind || "box"}" style="--c:${i.color}"></i>${i.label}`; lg.appendChild(s); }); host.appendChild(lg); }
     const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, width: "100%", height: H, role: "img", "aria-label": spec.title || "chart" }); host.appendChild(svg);
     const xs = [], ys = [];
     spec.layers.forEach(L => { (L.data || []).forEach(d => { if (L.type === "bars") { xs.push(d.x - (L.width || 1) / 2, d.x + (L.width || 1) / 2); ys.push(d.y, 0); } else if (L.type === "interval") { xs.push(d.lo, d.hi); ys.push(d.y); } else { xs.push(d.x); ys.push(d.y); if (d.y0 != null) ys.push(d.y0); } }); if (L.type === "vline") xs.push(L.x); if (L.type === "hline") ys.push(L.y); });
-    const xd = (spec.x && spec.x.domain) || [Math.min(...xs), Math.max(...xs)];
+    let xd = (spec.x && spec.x.domain) || [Math.min(...xs), Math.max(...xs)];
     let yd = (spec.y && spec.y.domain) || [Math.min(...ys), Math.max(...ys)];
     if (!(spec.y && spec.y.domain)) { const pad = (yd[1] - yd[0]) * 0.06 || 1; yd = [spec.y && spec.y.zero ? Math.min(0, yd[0]) : yd[0] - pad, yd[1] + pad]; if (spec.y && spec.y.zero && yd[0] > 0) yd[0] = 0; }
-    if (spec.equal) { const r = (xd[1] - xd[0]) / 2 * (H - m.t - m.b) / (W - m.l - m.r); yd = [-r, r]; }
+    if (spec.equal) { const k = (H - m.t - m.b) / (W - m.l - m.r), cy = spec.y && spec.y.domain ? (spec.y.domain[0] + spec.y.domain[1]) / 2 : 0, need = spec.y && spec.y.domain ? (spec.y.domain[1] - spec.y.domain[0]) / 2 : 0; let r = (xd[1] - xd[0]) / 2 * k;
+      if (need > r) { const cx = (xd[0] + xd[1]) / 2, hx = need / k; xd = [cx - hx, cx + hx]; r = need; } yd = [cy - r, cy + r]; }
     const px = v => m.l + (v - xd[0]) / (xd[1] - xd[0]) * (W - m.l - m.r), py = v => H - m.b - (v - yd[0]) / (yd[1] - yd[0]) * (H - m.t - m.b);
     const g = el("g", {}, svg);
     const yt = (spec.y && spec.y.ticks) || niceTicks(yd[0], yd[1], 5), xt = (spec.x && spec.x.ticks) || niceTicks(xd[0], xd[1], Math.max(3, Math.floor(W / 90)));
@@ -64,6 +65,8 @@
       else if (L.type === "vline") { el("line", { x1: px(L.x), x2: px(L.x), y1: m.t, y2: H - m.b, stroke: col, "stroke-width": L.width || 1.5, "stroke-dasharray": L.dash === undefined ? "5 4" : L.dash }, plot);
         if (L.label) { const right = px(L.x) < W - m.r - 90; const t = el("text", { x: px(L.x) + (right ? 6 : -6), y: m.t + 10 + (L.dy || 0), "text-anchor": right ? "start" : "end", class: "anno" }, svg); t.textContent = L.label; } }
       else if (L.type === "hline") { el("line", { x1: m.l, x2: W - m.r, y1: py(L.y), y2: py(L.y), stroke: col, "stroke-width": 1.5, "stroke-dasharray": "5 4" }, plot); if (L.label) { const t = el("text", { x: W - m.r - 4, y: py(L.y) - 6, "text-anchor": "end", class: "anno" }, svg); t.textContent = L.label; } }
+      else if (L.type === "cells") { L.data.forEach(d => { const x0 = px(d.x0), x1 = px(d.x1), y0 = py(d.y0), y1 = py(d.y1); const c = el("rect", { x: Math.min(x0, x1), y: Math.min(y0, y1), width: Math.abs(x1 - x0) + 0.6, height: Math.abs(y1 - y0) + 0.6, fill: d.color }, plot); if (L.tip) { c.addEventListener("mousemove", ev => showTip(L.tip(d), ev)); c.addEventListener("mouseleave", hideTip); } }); }
+      else if (L.type === "text") { L.data.forEach(d => { const t = el("text", { x: px(d.x), y: py(d.y) + 4, "text-anchor": d.anchor || "middle", class: "tick", fill: d.color || C.ink, "font-size": d.size || 12 }, plot); t.textContent = d.text; }); }
       else if (L.type === "path") { let p = ""; L.data.forEach((d, i) => p += (i ? "L" : "M") + px(d.x).toFixed(1) + "," + py(d.y).toFixed(1)); el("path", { d: p + (L.closed ? "Z" : ""), fill: L.fill || "none", "fill-opacity": 0.08, stroke: col, "stroke-width": L.width || 1.5, "stroke-dasharray": L.dash || null }, plot); }
     });
     if (spec.ylabels) spec.ylabels.forEach(l => { const t = el("text", { x: m.l - 8, y: py(l.y) + 4, "text-anchor": "end", class: "tick strong" }, svg); t.textContent = l.text; });
