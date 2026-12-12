@@ -45,6 +45,13 @@
 
   function accent() { }
 
+  /* ---------- projector mode ---------- */
+  const proj = on => { document.documentElement.classList.toggle("proj", on); document.querySelectorAll(".projbtn").forEach(b => b.setAttribute("aria-pressed", on ? "true" : "false")); try { localStorage.setItem("asda-proj", on ? "1" : "0"); } catch (e) { } window.dispatchEvent(new Event("resize")); };
+  try { if (localStorage.getItem("asda-proj") === "1") document.documentElement.classList.add("proj"); } catch (e) { }
+  document.addEventListener("click", e => { if (e.target.closest && e.target.closest(".projbtn")) proj(!document.documentElement.classList.contains("proj")); });
+  document.addEventListener("keydown", e => { const tag = (e.target.tagName || "").toLowerCase(); if ((e.key === "p" || e.key === "P") && !e.metaKey && !e.ctrlKey && !e.altKey && !["input", "textarea", "select"].includes(tag) && !e.target.isContentEditable) proj(!document.documentElement.classList.contains("proj")); });
+  setTimeout(() => document.querySelectorAll(".projbtn").forEach(b => b.setAttribute("aria-pressed", document.documentElement.classList.contains("proj") ? "true" : "false")), 0);
+
   /* ---------- back to top ---------- */
   const top = document.createElement("button"); top.className = "totop"; top.type = "button"; top.setAttribute("aria-label", "Back to top"); top.textContent = "↑"; document.body.appendChild(top);
   top.addEventListener("click", () => window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" }));
@@ -67,7 +74,8 @@
     (window.DATASETS || []).forEach(d => I.push({ k: "Dataset " + d.code, t: d.title, d: strip(d.q), h: "#datasets/" + d.id, x: (d.methods || []).map(m => m[1]).join(" ") }));
     const CO = window.CONCEPTS || {}; Object.keys(CO).forEach(id => I.push({ k: "Concept", t: CO[id].name, d: strip(CO[id].words), h: "#concepts/" + id, x: CO[id].lec }));
     try { (window.REPORTS ? window.REPORTS() : []).forEach(r => I.push({ k: "Story", t: r.title, d: strip(r.q), h: "#reports/" + r.id, x: "" })); } catch (e) { }
-    [["Topics", "#topics"], ["Labs", "#labs"], ["Datasets", "#datasets"], ["Concepts", "#concepts"], ["Data stories", "#reports"], ["About and sources", "#about"]].forEach(p => I.push({ k: "Page", t: p[0], d: "", h: p[1], x: "" }));
+    (window.EXAMS ? EXAMS.list : []).forEach(e => { I.push({ k: "Exam", t: e.title, d: e.sub, h: "#exams/" + e.id, x: e.blurb }); e.questions.forEach(q => I.push({ k: e.title.replace("Practice Sheet", "Sheet") + " Q" + q.n, t: q.title, d: e.title + " · exam practice on Topic " + q.topic, h: `#exams/${e.id}/q${q.n}`, x: "exam practice question " + q.parts.map(p => strip(p.q)).join(" ") })); });
+    [["Exams", "#exams"], ["Topics", "#topics"], ["Labs", "#labs"], ["Datasets", "#datasets"], ["Concepts", "#concepts"], ["Data stories", "#reports"], ["About and sources", "#about"]].forEach(p => I.push({ k: "Page", t: p[0], d: "", h: p[1], x: "" }));
     I.forEach(o => { o.s = (o.t + " " + o.d + " " + o.x + " " + o.k).toLowerCase(); o.tl = o.t.toLowerCase(); }); return I; }
   function search(q) { q = q.trim().toLowerCase(); const words = q.split(/\s+/).filter(Boolean);
     hits = !words.length ? index.filter(o => o.k.startsWith("Topic") || o.k === "Page").slice(0, 12) : index.map(o => { if (!words.every(w => o.s.includes(w))) return null; let sc = 0; words.forEach(w => { if (o.tl.startsWith(w)) sc += 6; else if (o.tl.includes(w)) sc += 4; else sc += 1; }); if (o.k.startsWith("Topic")) sc += 0.5; return { o, sc }; }).filter(Boolean).sort((a, b) => b.sc - a.sc).slice(0, 14).map(z => z.o);

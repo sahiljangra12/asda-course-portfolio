@@ -2,7 +2,7 @@
 (function () {
   const NS = "http://www.w3.org/2000/svg";
   const el = (tag, attrs = {}, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) if (attrs[k] != null) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
-  const C = { blue: "#6d9fd6", orange: "#d8895b", aqua: "#5fb3a1", ink: "#ffffff", muted: "#9aa4b1", grid: "rgba(255,255,255,.07)", navy: "#6d9fd6", surface: "#161b22" };
+  const C = { blue: "#9b1c31", orange: "#b5700b", aqua: "#1d6a47", ink: "#17140f", muted: "#8a8178", grid: "rgba(23,20,15,.09)", navy: "#9b1c31", surface: "#ffffff", plum: "#6a3577" };
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches, seen = "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.remove("wait"); seen.unobserve(e.target); } }), { threshold: 0.15 }) : null;
   const stag = (k, n, span) => Math.round(n > 1 ? k / (n - 1) * span : 0);
 
@@ -48,7 +48,7 @@
     const yf = (spec.y && spec.y.format) || fmt, xf = (spec.x && spec.x.format) || fmt;
     yt.forEach(v => { if (v < yd[0] - 1e-9 || v > yd[1] + 1e-9) return; el("line", { x1: m.l, x2: W - m.r, y1: py(v), y2: py(v), stroke: C.grid, "stroke-width": 1 }, g); const t = el("text", { x: m.l - 8, y: py(v) + 4, "text-anchor": "end", class: "tick" }, g); t.textContent = yf(v); });
     xt.forEach(v => { if (v < xd[0] - 1e-9 || v > xd[1] + 1e-9) return; const t = el("text", { x: px(v), y: H - m.b + 17, "text-anchor": "middle", class: "tick" }, g); t.textContent = xf(v); });
-    el("line", { x1: m.l, x2: W - m.r, y1: py(Math.max(yd[0], Math.min(0, yd[1]))), y2: py(Math.max(yd[0], Math.min(0, yd[1]))), stroke: "rgba(255,255,255,.45)", "stroke-width": 1 }, g);
+    el("line", { x1: m.l, x2: W - m.r, y1: py(Math.max(yd[0], Math.min(0, yd[1]))), y2: py(Math.max(yd[0], Math.min(0, yd[1]))), stroke: "rgba(23,20,15,.4)", "stroke-width": 1 }, g);
     if (spec.x && spec.x.label) { const t = el("text", { x: m.l + (W - m.l - m.r) / 2, y: H - 6, "text-anchor": "middle", class: "axis-label" }, g); t.textContent = spec.x.label; }
     if (spec.y && spec.y.label) { const t = el("text", { transform: `translate(14 ${m.t + (H - m.t - m.b) / 2}) rotate(-90)`, "text-anchor": "middle", class: "axis-label" }, g); t.textContent = spec.y.label; }
     const clipId = "c" + Math.random().toString(36).slice(2); const cp = el("clipPath", { id: clipId }, svg); el("rect", { x: m.l, y: m.t - 4, width: W - m.l - m.r, height: H - m.t - m.b + 4 }, cp);
@@ -75,7 +75,7 @@
     });
     if (spec.ylabels) spec.ylabels.forEach(l => { const t = el("text", { x: m.l - 8, y: py(l.y) + 4, "text-anchor": "end", class: "tick strong" }, svg); t.textContent = l.text; });
     if (hoverLines.length) {
-      const cross = el("line", { y1: m.t, y2: H - m.b, stroke: "rgba(230,232,235,.4)", "stroke-width": 1, visibility: "hidden" }, svg);
+      const cross = el("line", { y1: m.t, y2: H - m.b, stroke: "rgba(23,20,15,.35)", "stroke-width": 1, visibility: "hidden" }, svg);
       const marks = hoverLines.map(L => el("circle", { r: 4.5, fill: L.color || C.blue, stroke: C.surface, "stroke-width": 2, visibility: "hidden" }, svg));
       const hit = el("rect", { x: m.l, y: m.t, width: W - m.l - m.r, height: H - m.t - m.b, fill: "transparent" }, svg);
       hit.addEventListener("mousemove", ev => { const r = svg.getBoundingClientRect(); const xv = xd[0] + ((ev.clientX - r.left) * (W / r.width) - m.l) / (W - m.l - m.r) * (xd[1] - xd[0]); let html = "", cx = null;

@@ -33,7 +33,7 @@ window.LEARN = {
   horse: {
     idea: "Maximum likelihood turns estimation into a search. Hold the data fixed, try every value of the parameter, and score each by how probable it makes the data you actually saw. The best-scoring value is the estimate, and how sharply the score falls away on either side tells you how precise it is.",
     tex: "\\ell(\\lambda)=\\Big(\\sum_i x_i\\Big)\\log\\lambda-n\\lambda-\\sum_i\\log(x_i!)\\quad\\Rightarrow\\quad\\hat\\lambda=\\bar x",
-    tries: ["Drag λ to 0.40, then to 1.20. Watch the orange dots miss the bars and the log-likelihood drop.", "Find the λ that puts the dots on the bars by eye, without looking at the tiles. How close to 0.70 did you get?", "Read the “below the maximum” tile at λ = 0.60 and λ = 0.80. Values about 2 units below the peak are roughly the edge of a 95% interval."],
+    tries: ["Drag λ to 0.40, then to 1.20. Watch the gold dots miss the bars and the log-likelihood drop.", "Find the λ that puts the dots on the bars by eye, without looking at the tiles. How close to 0.70 did you get?", "Read the “below the maximum” tile at λ = 0.60 and λ = 0.80. Values about 2 units below the peak are roughly the edge of a 95% interval."],
     quiz: { q: "For Poisson data, the maximum likelihood estimate of λ is…", options: ["the sample median", "the sample mean", "the sample variance", "the largest observation"], answer: 1, why: "Setting the derivative of the log-likelihood to zero gives λ̂ = x̄. For the Poisson, the method of moments gives the same answer, which is not true of every model." }
   },
   sp500: {
