@@ -1,7 +1,7 @@
 /* Real photographs for each dataset, served by Wikimedia Commons (public domain or Creative Commons; credits on the About page). */
 window.PHOTOS = (function () {
   const T = "https://thumb.wikimedia.org/wikipedia/commons/thumb/", C = "https://commons.wikimedia.org/wiki/File:";
-  const P = (path, file, w) => ({ src: `${T}${path}/${w || 1280}px-${file}`, small: `${T}${path}/640px-${file}`, page: C + file });
+  const P = (path, file, w) => ({ src: `${T}${path}/${file}/${w || 1280}px-${file}`, small: `${T}${path}/${file}/640px-${file}`, page: C + file });
   return {
     p01: { ...P("2/29", "Concrete_Compression_Testing.jpg"), alt: "A concrete cylinder in a compression testing machine", cap: "Each row of the dataset is one cylinder like this, crushed in a press after curing. The number recorded is the stress at which it fails.", by: "Xb-70 (English Wikipedia)", lic: "Public domain" },
     p02: { ...P("c/c8", "A_Clark_Y_Airfoil%2C_mounted_in_the_40x80_foot_wind_tunnel_%28A-6287%29.jpg"), alt: "A Clark Y airfoil mounted in NASA Ames' 40 by 80 foot wind tunnel", cap: "Airfoil sections were measured in wind tunnels like this one at NASA. The dataset records the noise a blade section makes at different speeds, angles and frequencies.", by: "NASA Ames Research Center / NACA", lic: "Public domain" },
