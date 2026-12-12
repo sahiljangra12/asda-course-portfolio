@@ -604,3 +604,5 @@ main { overflow-x: clip; }
   .dstory .sopen .btnrow .btn { width: auto; }
   .sopen.hasph .sopen-copy h2 { font-size: 1.5rem; }
 }
+.sopen-shade { background: linear-gradient(90deg, rgba(15,12,10,.9) 0%, rgba(15,12,10,.7) 36%, rgba(15,12,10,.12) 68%, rgba(15,12,10,.3) 100%), linear-gradient(0deg, rgba(15,12,10,.8) 0%, rgba(15,12,10,0) 28%), radial-gradient(60% 80% at 20% 40%, rgba(155,28,49,.24), transparent 70%); }
+.sopen.hasph .sopen-scene { width: 86%; margin-left: auto; }
