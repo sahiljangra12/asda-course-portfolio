@@ -660,3 +660,48 @@ main { overflow-x: clip; }
 .dstory .sopen .sopen-bg { top: 72px; }
 @media (max-width: 760px) { .hero canvas, .hero .hctl, .hero .hnote { display: none !important; } .hero { min-height: 0; padding: 112px 0 30px; background: radial-gradient(90% 60% at 80% 0%, rgba(155,28,49,.1), transparent 70%), var(--paper); } }
 @media (max-width: 760px) { .sopen-bg::after { content: ""; position: absolute; inset: 0; background: rgba(10,8,7,.8); } .sopen-bg canvas { opacity: .75; } }
+
+/* ---------- daylight: every text surface is light paper with dark ink; dark is kept only inside framed pictures and films ---------- */
+.page-head { color: #17140f; background: linear-gradient(180deg, #f1e9db 0%, #f7f2e8 100%); border-bottom: 3px solid #9b1c31; padding-top: clamp(116px, 16vh, 150px); padding-bottom: 44px; }
+.page-head::after { background-image: linear-gradient(rgba(23,20,15,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(23,20,15,.05) 1px, transparent 1px); }
+.page-head h1 { color: #17140f; } .page-head .kicker { color: #9b1c31; } .page-head p, .page-head .tlede, .page-head p.tlede { color: #2b2620 !important; }
+.page-head .chip { background: #fff; border-color: #8f877c; color: #17140f; } .page-head .chip:hover, .page-head .chip.on { background: #17140f; color: #fff; border-color: #17140f; }
+.page-head .fsearch, .page-head input[type=search] { background: #fff; border-color: #8f877c; color: #17140f; } .page-head .fsearch::placeholder { color: #5a534b; }
+.page-head .btn { border-color: #17140f; color: #17140f; } .page-head .btn.solid { background: #9b1c31; border-color: #9b1c31; color: #fff; } .page-head .btn:hover { background: #17140f; color: #fff; border-color: #17140f; }
+.page-head .exscore > div { background: #fff; border-color: #c9c2b8; } .page-head .exscore b { color: #17140f; } .page-head .exscore span { color: #463f38; }
+.page-head .jump a { color: #2b2620; } .page-head code { color: #17140f; background: #fff; border: 1px solid #c9c2b8; }
+/* story opening: text on paper, the animated picture framed on the right */
+.dstory .sopen.hasph { background: linear-gradient(180deg, #f1e9db, #fbfaf7); min-height: min(100svh, 860px); }
+.dstory .sopen .sopen-bg { top: 112px; bottom: 56px; left: auto; right: max(var(--pad), calc((100% - var(--sw)) / 2)); width: min(46%, 640px); border-radius: 18px; border: 1px solid rgba(23,20,15,.25); box-shadow: 0 30px 60px -34px rgba(23,20,15,.55); }
+.sopen-bg::after { display: none !important; } .sopen-bg canvas { opacity: 1 !important; }
+.dstory .sopen.hasph .sopen-in { grid-template-columns: minmax(0, 48%) 1fr; }
+.sopen.hasph .kicker { color: #9b1c31; } .sopen.hasph .sopen-copy h2 { color: #17140f; text-shadow: none; } .sopen.hasph .sopen-copy h2:nth-of-type(3) { color: #9b1c31; }
+.sopen.hasph .sopen-sub { color: #2b2620; }
+.sopen.hasph .btn { border-color: #17140f; color: #17140f; background: #fff; backdrop-filter: none; -webkit-backdrop-filter: none; } .sopen.hasph .btn.solid { background: #9b1c31; border-color: #9b1c31; color: #fff; } .sopen.hasph .btn:hover { background: #17140f; color: #fff; border-color: #17140f; }
+.sopen.hasph .scrollcue { border-color: #17140f; } .sopen.hasph .scrollcue::after { background: #17140f; }
+@media (max-width: 900px) {
+  .dstory .sopen.hasph { display: block; min-height: 0; padding: 104px 0 30px; }
+  .dstory .sopen .sopen-bg { position: relative; top: auto; bottom: auto; right: auto; left: auto; width: auto; height: 230px; margin: 0 var(--pad) 22px; }
+}
+/* answer section on paper */
+.dstory .sanswer.hasph { background: linear-gradient(180deg, #fbfaf7, #f1e9db); color: #17140f; border-top: 3px solid #1d6a47; } .dstory .sanswer.hasph::after, .sans-bg { display: none; }
+.sanswer.hasph h2 { color: #17140f !important; } .sanswer.hasph .kicker { color: #1d6a47; } .sanswer.hasph .slede { color: #2b2620; }
+.sanswer.hasph .acols { border-top-color: rgba(23,20,15,.3); } .sanswer.hasph .acols > div + div { border-left-color: rgba(23,20,15,.2); } .sanswer.hasph .acols li { color: #17140f; } .sanswer.hasph .acols h3 { color: #9b1c31; }
+.sanswer.hasph .btn { border-color: #17140f; color: #17140f; } .sanswer.hasph .btn.solid { color: #fff; border-color: #9b1c31; } .sanswer.hasph .btn:hover { background: #17140f; color: #fff; }
+/* dataset cards: picture on top, caption in ink below */
+.pcard { background: #fff; color: #17140f; border: 1px solid rgba(23,20,15,.22); aspect-ratio: auto !important; display: flex; flex-direction: column; }
+.pcard .pc-bg { position: relative; inset: auto; aspect-ratio: 16 / 9; width: 100%; background: #100d0b; flex: none; } .pc-shade { display: none; }
+.pc-c { position: static; padding: 14px 18px 16px; gap: 6px; } .pc-c .code { color: #9b1c31; } .pc-c b, .fp-c b.x { color: #17140f !important; } .pc-go { opacity: 1; transform: none; color: #9b1c31; }
+/* code cells: light editor */
+.codebar { background: #efe7d9; color: #17140f; border-bottom: 1px solid #c9c2b8; } .codebar b { color: #17140f !important; } .codebar .tag { background: #17140f; color: #fff; }
+.codebar .btn { border-color: #17140f; color: #17140f; } .codebar .btn.solid { color: #fff; border-color: #9b1c31; }
+.codeedit { background: #fffdf9; } .codenum { color: #8f877c; } .codeedit textarea { color: #17140f; caret-color: #9b1c31; font-weight: 600; }
+/* projector mode: larger, heavier, pure contrast */
+html.proj { --paper: #ffffff; } html.proj body { background: #fff; color: #000; }
+html.proj .page-head { background: #f4efe4; } html.proj .page-head h1, html.proj .sopen.hasph .sopen-copy h2, html.proj .chap h2 { color: #000; }
+html.proj .sopen.hasph .sopen-sub, html.proj .page-head p, html.proj .chap p, html.proj li, html.proj .slede { color: #000 !important; font-weight: 500; }
+html.proj .kicker { font-size: .9rem; } html.proj .btn { border-width: 2px; font-size: .95rem; }
+html.proj .codenum, html.proj .codeedit textarea, html.proj .codeout { font-size: 1.1rem; } html.proj .flowrail a { font-size: 1rem; color: #17140f; }
+html.proj .top { background: #fff; border-bottom: 2px solid #17140f; }
+.scrollcue span { background: #17140f !important; } .pcard .pc-bg { display: block; }
+.sopen.hasph .scrollcue { display: none; }
