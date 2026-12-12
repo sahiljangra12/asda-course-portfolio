@@ -94,24 +94,25 @@
     cap: "Early on, a few flips swing the share wildly. As flips pile up, the share hugs 0.5 and the band of usual wobble narrows like 1/√n. That narrowing is the law of large numbers.",
     why: ["Why does the wobble shrink?", String.raw`The share is a sample mean \(\bar X_n\) with \(\operatorname{Var}(\bar X_n)=\frac{p(1-p)}{n}=\frac{0.25}{n}\). Chebyshev: \(P(|\bar X_n-0.5|\ge\varepsilon)\le\frac{0.25}{n\varepsilon^2}\to0\). In words: the chance of a big miss is at most the variance over the squared miss, and the variance falls like one over n.`] };
 
-  /* ---------- 5. Central limit theorem: sample from a skewed population, drop the mean ---------- */
+  /* ---------- 5. Central limit theorem: sample from a skewed population, drop the mean (population can come from a dataset) ---------- */
+  function popOf(o, r) { const draw = o.draw || (rr => -4 * Math.log(1 - rr.u())), max = o.max || 12, xs = Array.from({ length: 20000 }, () => draw(r)), mu = o.mu ?? S.mean(xs), sd = o.sd ?? S.sd(xs), hb = new Array(48).fill(0); xs.forEach(v => { const k = Math.floor(v / max * 48); if (k >= 0 && k < 48) hb[k]++; });
+    return { draw, max, mu, sd, hb, pop: o.pop || "Population: single waits (skewed, mean 4 min)", unit: o.unit || (v => v.toFixed(v < 10 ? 1 : 0) + " min"), item: o.item || "waits", lo: o.lo || 0 }; }
   SIM[5] = { title: "Average a sample of coffee-shop waits, again and again", h: 420,
-    init: () => ({ n: 30, means: [], bins: new Array(60).fill(0), q: 0, cur: null }),
+    init: (r, U, o = {}) => ({ n: o.n || 30, means: [], bins: new Array(60).fill(0), q: 0, cur: null, P: popOf(o, r) }),
     btns: [["Take one sample", s => { s.q++; }, true], ["Take 100", s => { s.q += 100; }], ["Take 2,000", s => { s.q += 2000; s.fast = 1; }], [s => `Sample size: n = ${s.n}`, (s) => { const n = s.n === 30 ? 2 : s.n === 2 ? 5 : 30; Object.assign(s, { n, means: [], bins: new Array(60).fill(0), q: 0, cur: null, fast: 0 }); }], ["Reset", s => { Object.assign(s, { means: [], bins: new Array(60).fill(0), q: 0, cur: null, fast: 0 }); }]],
-    tick(s, dt, r) { runQ(s, dt, bulk => { const xs = Array.from({ length: s.n }, () => -4 * Math.log(1 - r.u())), m = xs.reduce((a, b) => a + b, 0) / s.n;
-      const put = () => { s.means.push(m); const j = Math.floor(m / 12 * 60); if (j >= 0 && j < 60) s.bins[j]++; };
+    tick(s, dt, r) { const P = s.P, sx = v => 60 + Math.min(v, P.max) / P.max * 840; runQ(s, dt, bulk => { const xs = Array.from({ length: s.n }, () => P.draw(r)), m = xs.reduce((a, b) => a + b, 0) / s.n;
+      const put = () => { s.means.push(m); const j = Math.floor(m / P.max * 60); if (j >= 0 && j < 60) s.bins[j]++; };
       if (bulk) put(); else { s.cur = { xs, m, t: 0 }; fly(s, sx(m), 222, sx(m), 380, { col: OR, r: 6, d: .5, delay: .6, arc: 0, land: put }); } }, 1.1); if (s.cur) s.cur.t += dt; },
-    draw(c, s) {
-      G.cap(c, "Population: single waits (skewed, mean 4 min)", 60, 34); for (let i = 0; i < 48; i++) { const v = i * .25 + .125, h = Math.exp(-v / 4) * 70; G.rr(c, sx(i * .25) + 1, 120 - h, sx(.25) - sx(0) - 2, h, 2, "#d6cfc3"); } G.line(c, 60, 120, 900, 120, "rgba(23,20,15,.3)", 1);
-      if (s.cur) { const n = s.cur.xs.length; s.cur.xs.forEach((v, i) => { const p = E(cl(s.cur.t * 3 - i / n)); G.dot(c, sx(Math.min(v, 12)), L(116, 200, p), 4, ACC, .9); }); if (s.cur.t > .5) { G.line(c, sx(s.cur.m), 186, sx(s.cur.m), 214, OR, 3); G.txt(c, `average ${s.cur.m.toFixed(2)} min`, sx(s.cur.m) + 8, 196, { s: 12, w: 600, c: OR }); } }
-      G.cap(c, `One sample of n = ${s.n}`, 60, 166);
-      G.cap(c, "Averages so far", 60, 246); const yb = 400, mx = Math.max(1, ...s.bins); s.bins.forEach((v, j) => { const h = v / mx * 130; if (h) G.rr(c, sx(j * .2) + .5, yb - h, sx(.2) - sx(0) - 1, h, 1.5, ACC, null, .85); });
-      if (s.means.length > 20) { const sd = 4 / Math.sqrt(s.n), tot = s.means.length, k = 130 / mx * tot * .2; G.path(c, Array.from({ length: 160 }, (_, i) => { const v = i * 12 / 159; return [sx(v), yb - npdf(v, 4, sd) * k]; }), OR, 2.5); }
-      G.axis(c, 60, 900, yb, [0, 2, 4, 6, 8, 10, 12].map(v => [sx(v), v + " min"])); },
-    read: s => { const m = s.means.length ? S.mean(s.means) : NaN, sd = s.means.length > 1 ? S.sd(s.means) : NaN; return [[s.means.length.toLocaleString(), "Samples averaged"], [`n = ${s.n}`, "Waits in each sample"], [fmt(m, 2), "Mean of the averages"], [fmt(sd, 2), "SD of the averages", ACC], [fmt(4 / Math.sqrt(s.n), 2), "σ/√n predicts"]]; },
+    draw(c, s) { const P = s.P, sx = v => 60 + Math.min(Math.max(v, 0), P.max) / P.max * 840, hm = Math.max(...P.hb);
+      G.cap(c, P.pop, 60, 34); P.hb.forEach((v, i) => { const h = v / hm * 70; if (h > .5) G.rr(c, sx(i * P.max / 48) + 1, 120 - h, 840 / 48 - 2, h, 2, "#d6cfc3"); }); G.line(c, 60, 120, 900, 120, "rgba(23,20,15,.3)", 1);
+      if (s.cur) { const n = s.cur.xs.length; s.cur.xs.forEach((v, i) => { const p = E(cl(s.cur.t * 3 - i / n)); G.dot(c, sx(v), L(116, 200, p), 4, ACC, .9); }); if (s.cur.t > .5) { G.line(c, sx(s.cur.m), 186, sx(s.cur.m), 214, OR, 3); G.txt(c, `average ${P.unit(s.cur.m)}`, sx(s.cur.m) + 8, 196, { s: 12, w: 600, c: OR }); } }
+      G.cap(c, `One sample of n = ${s.n} ${P.item}`, 60, 166);
+      G.cap(c, "Averages so far", 60, 246); const yb = 400, mx = Math.max(1, ...s.bins); s.bins.forEach((v, j) => { const h = v / mx * 130; if (h) G.rr(c, sx(j * P.max / 60) + .5, yb - h, 840 / 60 - 1, h, 1.5, ACC, null, .85); });
+      if (s.means.length > 20) { const sd = P.sd / Math.sqrt(s.n), tot = s.means.length, k = 130 / mx * tot * P.max / 60; G.path(c, Array.from({ length: 160 }, (_, i) => { const v = i * P.max / 159; return [sx(v), yb - npdf(v, P.mu, sd) * k]; }), OR, 2.5); }
+      G.axis(c, 60, 900, yb, [0, .2, .4, .6, .8, 1].map(f => [sx(f * P.max), P.unit(f * P.max)])); },
+    read: s => { const m = s.means.length ? S.mean(s.means) : NaN, sd = s.means.length > 1 ? S.sd(s.means) : NaN, u = s.P.unit; return [[s.means.length.toLocaleString(), "Samples averaged"], [`n = ${s.n}`, "Items in each sample"], [Number.isFinite(m) ? u(m) : "–", "Mean of the averages"], [Number.isFinite(sd) ? u(sd) : "–", "SD of the averages", ACC], [u(s.P.sd / Math.sqrt(s.n)), "σ/√n predicts"]]; },
     cap: "Single waits are far from bell-shaped. Average 30 of them and the averages pile into a bell around 4 minutes (gold curve), with spread σ/√n. Switch to n = 2 and the pile stays skewed: the CLT needs enough data in each average.",
     why: ["What exactly does the CLT promise?", String.raw`For i.i.d. data with mean \(\mu\) and variance \(\sigma^2\): \(\frac{\bar X_n-\mu}{\sigma/\sqrt n}\xrightarrow{d}\mathcal N(0,1)\). In words: the average, measured in standard errors from the true mean, behaves like a standard normal when n is large. It says nothing about single observations.`] };
-  const sx = v => 60 + v / 12 * 840;
 
   /* ---------- 6. Standardisation: slide and squeeze two tests onto one scale ---------- */
   SIM[6] = { title: "Put SAT and ACT scores on one scale", h: 380,

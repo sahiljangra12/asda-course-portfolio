@@ -182,6 +182,7 @@
       q.addEventListener("input", apply); main.querySelector(".filters").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; g = b.dataset.g; main.querySelectorAll(".filters .chip").forEach(x => x.classList.toggle("on", x === b)); apply(); });
       return;
     }
+    if (window.STORIES && STORIES[ds.id]) { storyPage(ds, STORIES[ds.id]); return; }
     const i = DSETS.indexOf(ds), prev = DSETS[i - 1], next = DSETS[i + 1], rq = ds.rq, dt = ds.data, X = window.PLAY && PLAY.extras[ds.id]; FX.accent(...(ACC[ds.id] || []).slice().reverse());
     const sec = (id2, n, t) => `<h2 class="dsh" id="${id2}"><span>${n}</span>${t}</h2>`;
     main.innerHTML = `<div class="wrap ds"><div class="page-head"><p class="kicker">Dataset ${ds.code}${ds.extra ? " · topic example" : " · final-project dataset"}</p><h1>${ds.title}</h1>
@@ -220,6 +221,84 @@
       if (X) { const xb = main.querySelector(".xtra"); X.run(xb, d, R); math(xb); }
       FX.enhance(main); FX.count(facts, true);
     }).catch(e => { console.error(e); facts.innerHTML = `<div class="status">The data for ${ds.code} could not be loaded (${e.message}).</div>`; });
+  }
+
+  /* ---------- Dataset story page (Hillstrom layout) ---------- */
+  function storyPage(ds, ST) {
+    const i = DSETS.indexOf(ds), prev = DSETS[i - 1], next = DSETS[i + 1], rq = ds.rq, dt = ds.data, X = window.PLAY && PLAY.extras[ds.id];
+    const strip = q => q.replace(/^Q\d+\.\s*/, ""), CON = window.CONCEPTS || {};
+    let n = 0; const step = (id, label, title, h, lines, body) => { n++; return `<section class="sstep" id="${id}" data-title="${title}"><p class="kicker"><b>${String(n).padStart(2, "0")}</b> Step ${n} · ${label}</p><h2>${h}</h2>${lines ? `<div class="slines">${lines.map(l => `<p>${l}</p>`).join("")}</div>` : ""}${body}</section>`; };
+    const found = (t, careful, lab = "What we found") => `<p class="sfound"><b>${lab}</b>${t}${careful ? `<span class="careful"><i>Careful:</i> ${careful}</span>` : ""}</p>`;
+    const panel = (tag, title, body, cls = "") => `<div class="spanel ${cls}"><h3><span class="tag">${tag}</span>${title}</h3>${body}</div>`;
+    const more = (lab, body) => `<details class="smore"><summary><span>More detail: ${lab}</span></summary><div class="smore-b">${body}</div></details>`;
+    const hook = ST.hook.map(q => `<h2>${q}</h2>`).join("");
+    const steps = [];
+    steps.push(step("s-data", "The data", "Data", ST.data.h, ST.data.lines, `<div class="dsbody-facts"><div class="status" role="status">Loading the data…</div></div>${panel("Raw data", "The first rows of the file, exactly as stored", `<div class="rawrows"><div class="status">Loading…</div></div>`)}${found(ST.data.found)}
+      ${more("every column, its unit, and our cleaning choices", `<div class="dgrid"><div><h3>Unit of observation</h3><p>${dt.unit}</p><h3>Variables</h3><table class="data vars"><thead><tr><th>Variable</th><th>Meaning</th><th>Unit</th></tr></thead><tbody>${dt.vars.map(v => `<tr><td>${v[0]}</td><td>${v[1]}</td><td>${v[2]}</td></tr>`).join("")}</tbody></table></div><div><h3>Missing and unusual data: our choices</h3><ul class="choices">${dt.choices.map(c => `<li>${c}</li>`).join("")}</ul><h3>Source</h3><p><a href="${ds.source.url}" rel="noopener">${ds.source.name}</a></p></div></div>`)}`));
+    steps.push(step("s-explore", "Explore", "Explore", "Look at the data yourself", ["Pick any two columns and see how they relate.", "This is how every analysis below started."], panel("Try it", "Explore the raw data", `<div class="abox" data-k="play"></div>`)));
+    steps.push(step("s-qs", "The questions", "Questions", ST.qs.length === 2 ? "Two questions" : ST.qs.length === 3 ? "Three questions" : "The question", [rq.why.split(". ")[0] + "."], `<div class="qtable">${ST.qs.map((q, k) => `<div class="qrow"><span class="qn">${k + 1}</span><b>${q[0]}</b><span class="qd">${strip(rq.sub[k] || "")}</span><span class="qm">${q[1]}</span></div>`).join("")}</div>
+      ${ds.extra ? "" : panel("Before you look", "Make a prediction", `<div class="predict"></div>`, "predict-wrap")}${more("what these variables can and cannot establish", `<div class="canbox"><div class="can"><h4>What they can establish</h4><p>${rq.can}</p></div><div class="cannot"><h4>What they cannot</h4><p>${rq.cannot}</p></div></div>`)}`));
+    if (ST.idea && window.SIMS && SIMS.SIM[ST.idea.sim]) steps.push(step("s-idea", "The idea", "The idea", ST.idea.h, ST.idea.lines, `<div class="simbox" data-sim="${ST.idea.sim}"></div>${found(ST.idea.found)}`));
+    const anIds = []; ST.steps.forEach((sp, k) => { anIds.push(k); steps.push(step("s-q" + (k + 1), "Question " + (k + 1), ST.qs[k] ? ST.qs[k][0].replace(/\?$/, "") : "Question " + (k + 1), sp.h, sp.lines, `<div class="formal" data-k="${k}"></div><div class="sresult"><div class="sres-head"><span class="tag">Result · try it</span><span class="sres-t"></span></div><p class="alead sres-intro"></p><div class="abox" data-k="${k}"></div></div>${found(sp.found, sp.careful, "Conclusion · Question " + (k + 1))}`)); });
+    if (X) steps.push(step("s-live", "Try it live", "Live", X.title, null, `<p class="alead">${X.intro}</p><div class="xtra"></div>`));
+    steps.push(step("s-trust", "A check on ourselves", "Trust", ST.trust.h, null, `<div class="tgrid3">${ST.trust.items.map(t => `<div class="tcard"><b>${t[0]}</b><p>${t[1]}</p></div>`).join("")}</div><div class="interp-src"></div>`));
+    steps.push(step("s-limits", "Limits", "Limits", "What we cannot say, and what we would do next", ["Every study has limits. These are ours."], `<div class="lgrid">${panel("Limitations", "Found during the analysis", `<dl class="ldl">${ST.limits.map(l => `<dt>${l[0]}</dt><dd>${l[1]}</dd>`).join("")}</dl>`)}${panel("Suggestions", "If we could do it again", `<dl class="ldl">${ST.next.map(l => `<dt>${l[0]}</dt><dd>${l[1]}</dd>`).join("")}</dl>`)}</div>`));
+    main.innerHTML = `<div class="dstory">
+      <section class="sopen" id="s-open" data-title="Opening"><div class="sopen-in"><div class="sopen-copy"><p class="kicker">Before we start, a question for you</p>${hook}<p class="sopen-sub">${ST.lede}</p><a class="btn" href="#" data-go="s-title">Begin</a></div><figure class="scene sopen-scene" data-scene="${ds.id}"></figure></div></section>
+      <section class="stitle" id="s-title" data-title="Start"><p class="kicker">Dataset ${ds.code} · EN.553.413/613 Applied Statistics and Data Science I</p><h1>${ST.title}</h1><p class="slede">${ds.q}</p>
+        <div class="btnrow"><a class="btn solid" href="#" data-go="s-data">Start</a><a class="btn" href="#" data-go="s-answer">Jump to the answer</a>${ds.extra ? "" : `<a class="btn" href="reports/${ds.id}.pdf" target="_blank" rel="noopener">Report (PDF)</a>`}<a class="btn" href="${GH}analysis/datasets/${ds.extra ? "../build_datasets.py" : ds.id + ".py"}" target="_blank" rel="noopener">Code</a><button class="btn" type="button" data-present>Present</button></div>
+        <div class="skeys">${ST.keys.map(k => `<div><b>${k[0]}</b><span>${k[1]}</span></div>`).join("")}</div>
+        <div class="toc">${DSETS.map(x => `<a class="chip${x === ds ? " on" : ""}" href="#datasets/${x.id}">${x.code}</a>`).join("")}</div></section>
+      ${steps.join("")}
+      <section class="sanswer" id="s-answer" data-title="Conclusion"><p class="kicker">✓ The answer</p><h2>${ST.verdict.h}</h2><p class="slede">${ST.lede}</p>
+        <div class="acols"><div><h3>${ST.steps.length === 1 ? "The answer" : ST.steps.length + " answers"}</h3><ul>${ST.steps.map((sp, k) => `<li><b>Q${k + 1}.</b> ${sp.found}</li>`).join("")}</ul></div><div><h3>Why we believe it</h3><ul>${ST.verdict.why.map(w => `<li>${w}</li>`).join("")}</ul></div><div><h3>How far it goes</h3><ul>${ST.verdict.far.map(w => `<li>${w}</li>`).join("")}</ul></div></div></section>
+      <section class="srepro" id="s-code" data-title="Reproduce"><p class="kicker">→ Run it yourself</p><h2>Every number on this page can be re-run</h2>
+        <div class="rgrid"><pre class="code"><span class="cm"># Python 3.11+</span>
+pip install -r requirements.txt
+python analysis/datasets/${ds.extra ? "../build_datasets.py" : ds.id + ".py"}   <span class="cm"># results + report numbers</span>
+python -m pytest analysis              <span class="cm"># 55 unit and data tests</span>
+node analysis/tests/js_check.js        <span class="cm"># browser vs Python</span></pre>
+        <div class="rside"><p>${ds.extra ? "This topic example has no separate report; its numbers are checked against the Topic 16 notebook." : "The LaTeX report and this page read the same results file, so every number agrees."}</p><div class="btnrow">${ds.extra ? "" : `<a class="btn solid" href="reports/${ds.id}.pdf" target="_blank" rel="noopener">Report (PDF)</a>`}<a class="btn" href="${GH}analysis/datasets/${ds.extra ? "../build_datasets.py" : ds.id + ".py"}" target="_blank" rel="noopener">Source on GitHub</a></div><p class="src">Data: <a href="${ds.source.url}" rel="noopener">${ds.source.name}</a></p></div></div></section>
+      <nav class="pager" aria-label="Previous and next dataset">${prev ? `<a class="prev" href="#datasets/${prev.id}"><small>Previous dataset</small><span>${prev.title}</span></a>` : `<a class="prev" href="#datasets"><small>All datasets</small><span>Overview</span></a>`}${next ? `<a class="next" href="#datasets/${next.id}"><small>Next dataset</small><span>${next.title}</span></a>` : `<a class="next" href="#concepts"><small>Review</small><span>All concepts</span></a>`}</nav>
+      <nav class="sdots" aria-label="Steps"></nav></div>`;
+    const secs = [...main.querySelectorAll(".sopen,.stitle,.sstep,.sanswer,.srepro")], dots = main.querySelector(".sdots");
+    dots.innerHTML = secs.map(s => `<a href="#" data-go="${s.id}" title="${s.dataset.title}"><span>${s.dataset.title}</span></a>`).join("");
+    main.addEventListener("click", e => { const g = e.target.closest("[data-go]"); if (g) { e.preventDefault(); const t = document.getElementById(g.dataset.go); if (t) window.scrollTo({ top: t.getBoundingClientRect().top + scrollY - 70, behavior: "smooth" }); } if (e.target.closest("[data-present]")) present(true); });
+    if ("IntersectionObserver" in window) { const io = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) dots.querySelectorAll("a").forEach(a => a.classList.toggle("on", a.dataset.go === en.target.id)); }), { rootMargin: "-45% 0px -50% 0px" }); secs.forEach(s => io.observe(s)); }
+    const present = on => { document.documentElement.classList.toggle("present", on); if (on) { const k = e => { if (!document.documentElement.classList.contains("present")) return document.removeEventListener("keydown", k); if (e.key === "Escape") { present(false); return; } if (["ArrowRight", "ArrowDown", "PageDown", " "].includes(e.key) || ["ArrowLeft", "ArrowUp", "PageUp"].includes(e.key)) { e.preventDefault(); const dir = ["ArrowLeft", "ArrowUp", "PageUp"].includes(e.key) ? -1 : 1, cur = secs.findIndex(s => s.getBoundingClientRect().top > -60), idx = Math.max(0, Math.min(secs.length - 1, (cur < 0 ? secs.length - 1 : cur) + (dir > 0 ? (secs[cur] && secs[cur].getBoundingClientRect().top < 80 ? 1 : 0) : -1))); window.scrollTo({ top: secs[idx].getBoundingClientRect().top + scrollY - 64, behavior: "smooth" }); } }; document.addEventListener("keydown", k); } };
+    const sim = main.querySelector(".simbox[data-sim]"), simKey = ST.idea && ST.idea.sim, mountIdea = d => { if (sim && !sim.dataset.m) { sim.dataset.m = 1; if (SIMS.mount(sim, simKey, typeof ST.idea.opts === "function" ? ST.idea.opts(d) : ST.idea.opts)) math(sim); } };
+    if (sim && typeof ST.idea.opts !== "function") mountIdea();
+    const facts = main.querySelector(".dsbody-facts"), raw = main.querySelector(".rawrows");
+    Promise.all([ML.load(ds.id), ds.extra ? Promise.resolve({}) : ML.load(ds.id + "_results")]).then(([d, R]) => {
+      if (!document.body.contains(facts)) return;
+      const As = ds._an || (ds._an = ds.analyses(d, R)), PG = ds._pg || (ds._pg = window.PLAYGROUND(ds.play(d))), renders = [];
+      facts.innerHTML = tilesHtml(ds.facts(d, R)).replace('class="tiles"', 'class="tiles facts"');
+      raw.innerHTML = rawTable(ds, d); try { mountIdea(d); } catch (e) { console.error(e); }
+      main.querySelectorAll(".formal").forEach(fb => { const k = +fb.dataset.k, A = As[k], sp = ST.steps[k]; if (!A) { fb.remove(); return; }
+        const cs = (A.concepts || []).filter(c => CON[c[0]]);
+        fb.innerHTML = panel(`Question ${k + 1} · in order`, "The question, the method, the reasons, the solution", `<div class="fgrid4"><div class="fcol"><div class="fblk"><span class="fn">1</span><h4>The question</h4><p>${strip(rq.sub[k] || ST.qs[k][0])}</p></div>
+          <div class="fblk"><span class="fn">3</span><h4>Why these methods here</h4><ul>${cs.map(c => `<li><b>${CON[c[0]].name}:</b> ${c[1]}.</li>`).join("")}</ul></div>
+          <div class="fblk sol"><span class="fn">4</span><h4>The solution, with our numbers</h4><p>${sp.sol}</p></div></div>
+          <div class="fcol"><div class="fblk"><span class="fn">2</span><h4>How we tested it</h4>${cs.map(c => `<div class="fcon"><b>${CON[c[0]].name}</b><span class="lec">${CON[c[0]].lec}</span><div class="fx">$$${CON[c[0]].tex}$$</div><p><i>In words:</i> ${CON[c[0]].words}</p></div>`).join("")}</div></div></div>`, "formalp");
+        const box = fb.parentNode; box.querySelector(".sres-t").textContent = A.title; box.querySelector(".sres-intro").innerHTML = `<span>${A.topics}</span>${A.intro}`; });
+      As.forEach((A, k) => { if (!ST.steps[k]) { const extra = document.createElement("div"); extra.className = "sresult"; extra.innerHTML = `<div class="sres-head"><span class="tag">Result · try it</span><span class="sres-t">${A.title}</span></div><p class="alead"><span>${A.topics}</span>${A.intro}</p><div class="abox" data-k="${k}"></div>`; main.querySelector(`#s-q${ST.steps.length}`).appendChild(extra); } });
+      const ip = ds.interp; main.querySelector(".interp-src").innerHTML = `<p class="sfound"><b>What we found</b>${val(ip.uncertainty, R)} ${val(ip.validation, R)}</p>`;
+      fixHats(main); math(main);
+      main.querySelectorAll(".abox").forEach(b => renders.push(mount(b, b.dataset.k === "play" ? PG : As[+b.dataset.k])));
+      redraw = () => renders.forEach(r => r());
+      const pb = main.querySelector(".predict"); if (pb) PLAY.predict(pb, ds.id, R, math);
+      if (X) { const xb = main.querySelector(".xtra"); X.run(xb, d, R); math(xb); }
+      FX.enhance(main); FX.count(facts, true);
+    }).catch(e => { console.error(e); facts.innerHTML = `<div class="status">The data for ${ds.code} could not be loaded (${e.message}).</div>`; });
+  }
+  function rawTable(ds, d) {
+    let head = [], rows = [];
+    if (d.cols) { head = Object.keys(d.cols).slice(0, 9); rows = Array.from({ length: Math.min(8, d.n || d.cols[head[0]].length) }, (_, i) => head.map(k => d.cols[k][i])); if (d.title) { head = ["title", ...head.slice(0, 8)]; rows = rows.map((r, i) => [d.title[i], ...r.slice(0, 8)]); } }
+    else if (d.X && d.y && typeof d.X === "string") { head = ["label", ...Array.from({ length: 10 }, (_, j) => "px" + j), "…"]; rows = Array.from({ length: 8 }, (_, i) => [d.y[i], ...Array.from(d.X.slice(i * 64, i * 64 + 10), h => parseInt(h, 16)), "…"]); }
+    else if (d.V) { head = ["vertex", "x (mm)", "y (mm)", "z (mm)"]; rows = Array.from({ length: 8 }, (_, i) => [i + 1, d.V[3 * i], d.V[3 * i + 1], d.V[3 * i + 2]]); }
+    if (!head.length) return `<p class="rawnote">This dataset is stored as compact summary cells so the page stays fast. Every analysis below runs on them; the explorer in the next step shows them.</p>`;
+    const fm = v => typeof v === "number" ? (Number.isInteger(v) ? v.toLocaleString("en-US") : (+v.toFixed(3)).toString()) : String(v).slice(0, 28);
+    return `<div class="rawscroll"><table class="data raw"><thead><tr>${head.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(v => `<td>${fm(v)}</td>`).join("")}</tr>`).join("")}<tr class="more">${head.map(() => "<td>…</td>").join("")}</tr></tbody></table></div><p class="rawnote">The first 8 of ${(d.n || (d.V ? d.V.length / 3 : 0)).toLocaleString("en-US")} rows${d.cols && Object.keys(d.cols).length > 9 ? `, first 9 of ${Object.keys(d.cols).length} columns` : ""}.</p>`;
   }
 
   /* ---------- Concepts ---------- */

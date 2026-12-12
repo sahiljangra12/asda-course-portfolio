@@ -82,23 +82,28 @@
     cap: "Start with a belief (dashed). Each happy review adds 1 to the first Beta number, each unhappy one to the second. Early on the prior matters; after 100 reviews every prior ends up in the same place, near the true 80%.",
     why: ["Why is the update so simple?", String.raw`Beta is conjugate to Bernoulli: \(p(\theta\mid x)\propto\theta^{h}(1-\theta)^{n-h}\cdot\theta^{a-1}(1-\theta)^{b-1}=\theta^{a+h-1}(1-\theta)^{b+n-h-1}\), which is \(\text{Beta}(a+h,\,b+n-h)\). In words: the posterior adds the counts of successes and failures to the prior's counts.`] };
 
-  /* ---------- 12. Least squares: fit a line to real penguins ---------- */
+  /* ---------- 12. Least squares: fit a line (penguins by default, or a dataset's own columns) ---------- */
+  const nice = (lo, hi, k = 6) => { const st = Math.pow(10, Math.floor(Math.log10((hi - lo) / k))), m = [1, 2, 5, 10].find(f => (hi - lo) / (st * f) <= k) * st; const out = []; for (let v = Math.ceil(lo / m) * m; v <= hi + 1e-9; v += m) out.push(+v.toFixed(10)); return out; };
+  const gfmt = v => Math.abs(v) >= 1000 ? Math.round(v).toLocaleString("en-US") : Math.abs(v) >= 10 ? v.toFixed(1) : v.toFixed(2);
   SIM[12] = { title: "Fit a line to 342 Palmer penguins by least squares", h: 420,
-    init() { const P = window.DATA.penguins, x = P.flipper, y = P.mass, xb = S.mean(x), yb = S.mean(y), b = S.cov(x, y) / S.variance(x); return { x, y, xb, yb, A: yb, B: b, a: 3600, bb: -20, ta: 3600, tb: -20, hi: Array.from({ length: 14 }, (_, i) => Math.floor(i * 342 / 14 + 7)) }; },
-    btns: [["One gradient step", s => { s.ta += .45 * (s.A - s.ta); s.tb += .45 * (s.B - s.tb); }, true], ["Fit by least squares", s => { s.ta = s.A; s.tb = s.B; }], ["Throw a random line", (s, r) => { s.ta = s.yb + r.normal(0, 700); s.tb = s.B + r.normal(0, 60); }]],
+    init(r, U, o = {}) { const P = window.DATA.penguins, x = o.x || P.flipper, y = o.y || P.mass, xb = S.mean(x), yb = S.mean(y), b = S.cov(x, y) / S.variance(x), xl = Math.min(...x), xh = Math.max(...x), yl = Math.min(...y), yh = Math.max(...y), px = (xh - xl) * .04, py = (yh - yl) * .06;
+      const hi = Array.from({ length: 14 }, (_, k) => Math.floor(k * x.length / 14 + 7) % x.length);
+      return { x, y, xb, yb, A: yb, B: b, a: yb, bb: 0, ta: yb, tb: 0, hi, xd: [xl - px, xh + px], yd: [yl - py, yh + py], xn: o.xn || "flipper", yn: o.yn || "mass", xlab: o.xlab || "flipper length (mm)", yu: o.yu || " g", step: 0 }; },
+    btns: [["One gradient step", s => { s.ta += .45 * (s.A - s.ta); s.tb += .45 * (s.B - s.tb); s.step++; }, true], ["Fit by least squares", s => { s.ta = s.A; s.tb = s.B; }], ["Throw a random line", (s, r) => { s.ta = s.yb + r.normal(0, (s.yd[1] - s.yd[0]) * .18); s.tb = s.B * (1 + r.normal(0, 1.2)); }]],
     tick(s, dt) { s.a += (s.ta - s.a) * Math.min(1, dt * 5); s.bb += (s.tb - s.bb) * Math.min(1, dt * 5); },
-    draw(c, s) { const X = sc(170, 235, 90, 640), Y = sc(2500, 6500, 380, 30), f = x => s.a + s.bb * (x - s.xb);
-      G.hgrid(c, 90, 640, [3000, 4000, 5000, 6000].map(Y)); [3000, 4000, 5000, 6000].forEach(v => G.txt(c, v + " g", 82, Y(v) + 4, { s: 11, c: DIM, a: "right" }));
-      s.hi.forEach(i => { const xi = s.x[i], yi = s.y[i], e = yi - f(xi), side = Math.abs(Y(yi) - Y(f(xi))); G.rr(c, X(xi), Math.min(Y(yi), Y(f(xi))), side, side, 0, OR, null, .1); G.line(c, X(xi), Y(yi), X(xi), Y(f(xi)), OR, 1.2, .8); });
-      s.x.forEach((xi, i) => G.dot(c, X(xi), Y(s.y[i]), 2.6, ACC, .55)); G.line(c, X(170), Y(f(170)), X(235), Y(f(235)), TX, 3);
-      G.axis(c, 90, 640, 380, [170, 180, 190, 200, 210, 220, 230].map(v => [X(v), v]), "flipper length (mm)");
-      const rss = s.x.reduce((t, xi, i) => t + (s.y[i] - f(xi)) ** 2, 0) / 1e6, rmin = s.x.reduce((t, xi, i) => t + (s.y[i] - s.A - s.B * (xi - s.xb)) ** 2, 0) / 1e6;
-      G.cap(c, "Total squared error (RSS)", 690, 60); G.big(c, fmt(rss, 1) + "M", 690, 98, rss - rmin < .5 ? GR : TX, 30); G.txt(c, `minimum possible: ${fmt(rmin, 1)}M g²`, 690, 120, { s: 12, c: DIM });
-      G.rr(c, 690, 136, 230, 10, 5, "#ece6dc"); G.rr(c, 690, 136, 230 * cl(rmin / rss), 10, 5, GR); G.txt(c, "how close to the best line", 690, 162, { s: 11, c: DIM });
-      G.cap(c, "Current line", 690, 210); G.txt(c, `mass = ${fmt(s.a - s.bb * s.xb, 0)} + ${fmt(s.bb, 1)} × flipper`, 690, 236, { s: 15, w: 700 });
-      G.cap(c, "Least-squares line", 690, 280); G.txt(c, `mass = ${fmt(s.A - s.B * s.xb, 0)} + ${fmt(s.B, 2)} × flipper`, 690, 306, { s: 15, w: 700, c: GR }); G.txt(c, "Gold squares: squared gaps for a few birds", 690, 350, { s: 12, c: OR }); },
-    read: s => { const f = x => s.a + s.bb * (x - s.xb), rss = s.x.reduce((t, xi, i) => t + (s.y[i] - f(xi)) ** 2, 0), r2 = 1 - rss / s.y.reduce((t, v) => t + (v - s.yb) ** 2, 0); return [[fmt(s.bb, 1) + " g/mm", "Slope"], [fmt(s.a - s.bb * s.xb, 0) + " g", "Intercept"], [fmt(rss / 1e6, 1) + "M", "RSS (g²)"], [fmt(r2, 3), "R²", GR]]; },
-    cap: "Every line leaves gaps between the birds and the line. Least squares picks the line that makes the total of the squared gaps (the gold squares) as small as possible. Throw a random line, then step downhill or jump straight to the best fit: 49.7 g of mass per mm of flipper.",
+    draw(c, s) { const X = sc(s.xd[0], s.xd[1], 90, 640), Y = sc(s.yd[0], s.yd[1], 380, 30), f = x => s.a + s.bb * (x - s.xb), yt = nice(s.yd[0], s.yd[1], 5), xt = nice(s.xd[0], s.xd[1], 7);
+      G.hgrid(c, 90, 640, yt.map(Y)); yt.forEach(v => G.txt(c, gfmt(v) + s.yu, 82, Y(v) + 4, { s: 11, c: DIM, a: "right" }));
+      c.save(); c.beginPath(); c.rect(90, 20, 550, 360); c.clip();
+      s.hi.forEach(i => { const xi = s.x[i], yi = s.y[i], side = Math.abs(Y(yi) - Y(f(xi))); G.rr(c, X(xi), Math.min(Y(yi), Y(f(xi))), side, side, 0, OR, null, .1); G.line(c, X(xi), Y(yi), X(xi), Y(f(xi)), OR, 1.2, .8); });
+      const step = Math.max(1, Math.floor(s.x.length / 1200)); for (let i = 0; i < s.x.length; i += step) G.dot(c, X(s.x[i]), Y(s.y[i]), 2.6, ACC, .5); G.line(c, X(s.xd[0]), Y(f(s.xd[0])), X(s.xd[1]), Y(f(s.xd[1])), TX, 3); c.restore();
+      G.axis(c, 90, 640, 380, xt.map(v => [X(v), gfmt(v)]), s.xlab);
+      const rssOf = (a, b) => s.x.reduce((t, xi, i) => t + (s.y[i] - a - b * (xi - s.xb)) ** 2, 0), rss = rssOf(s.a, s.bb), rmin = rssOf(s.A, s.B), q = rss ? rmin / rss : 1;
+      G.cap(c, "Total squared error (RSS)", 690, 60); G.big(c, rss.toPrecision(3), 690, 98, q > .99 ? GR : TX, 30); G.txt(c, `minimum possible: ${rmin.toPrecision(3)}`, 690, 120, { s: 12, c: DIM });
+      G.rr(c, 690, 136, 230, 10, 5, "#ece6dc"); G.rr(c, 690, 136, 230 * cl(q), 10, 5, GR); G.txt(c, "how close to the best line", 690, 162, { s: 11, c: DIM });
+      G.cap(c, "Current line", 690, 210); G.txt(c, `${s.yn} = ${gfmt(s.a - s.bb * s.xb)} + ${gfmt(s.bb)} × ${s.xn}`, 690, 236, { s: 14, w: 700 });
+      G.cap(c, "Least-squares line", 690, 280); G.txt(c, `${s.yn} = ${gfmt(s.A - s.B * s.xb)} + ${gfmt(s.B)} × ${s.xn}`, 690, 306, { s: 14, w: 700, c: GR }); G.txt(c, "Gold squares: squared gaps for a few points", 690, 350, { s: 12, c: OR }); },
+    read: s => { const f = x => s.a + s.bb * (x - s.xb), rss = s.x.reduce((t, xi, i) => t + (s.y[i] - f(xi)) ** 2, 0), r2 = 1 - rss / s.y.reduce((t, v) => t + (v - s.yb) ** 2, 0); return [[gfmt(s.bb), "Slope"], [gfmt(s.a - s.bb * s.xb), "Intercept"], [rss.toPrecision(3), "RSS"], [fmt(Math.max(r2, -9), 3), "R²", GR]]; },
+    cap: "Every line leaves gaps between the points and the line. Least squares picks the line that makes the total of the squared gaps (the gold squares) as small as possible. Throw a random line, then step downhill or jump straight to the best fit: 49.7 g of mass per mm of flipper.",
     why: ["Where does the formula come from?", String.raw`Minimising \(\text{RSS}(\beta_0,\beta_1)=\sum(y_i-\beta_0-\beta_1x_i)^2\) by setting both derivatives to zero gives \(\hat\beta_1=\frac{\sum(x_i-\bar x)(y_i-\bar y)}{\sum(x_i-\bar x)^2}\) and \(\hat\beta_0=\bar y-\hat\beta_1\bar x\). In words: slope = covariance over variance, and the line passes through the point of means.`] };
 
   /* ---------- 13. Leverage and influence: add an unusual point, watch the line react ---------- */

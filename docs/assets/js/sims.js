@@ -32,22 +32,23 @@
   const SIM = {};
   const U = { G, fly, tickFly, drawFly, runQ, sc, cl, L, E, EIO, fmt, pct, npdf, C: { ACC, OR, GR, PL, TX, DIM, FAINT, GRID } };
 
-  function mount(box, n) {
-    const def = SIM[n]; if (!box || !def) return false;
+  function mount(box, n, opts) {
+    const def = SIM[n]; if (!box || !def) return false; const O = opts || {}, title = O.title || def.title, capT = O.cap || def.cap, why = O.why === undefined ? def.why : O.why;
     const H = def.h || 400;
-    box.innerHTML = `<div class="sim"><div class="simhead"><span class="tag">Simulation</span><h3>${def.title}</h3></div>
+    box.innerHTML = `<div class="sim"><div class="simhead"><span class="tag">Simulation</span><h3>${title}</h3></div>
       <div class="simctl">${def.btns.map((b, i) => `<button type="button" class="btn sm${b[2] ? " solid" : ""}" data-b="${i}"></button>`).join("")}</div>
-      <div class="simstage"><canvas role="img" aria-label="${def.title.replace(/"/g, "")}"></canvas></div>
-      <div class="readout"></div><p class="cap">${def.cap}</p>${def.why ? `<details class="why"><summary>${def.why[0]}</summary><p>${def.why[1]}</p></details>` : ""}</div>`;
+      <div class="simstage"><canvas role="img" aria-label="${title.replace(/"/g, "")}"></canvas></div>
+      <div class="readout"></div><p class="cap">${capT}</p>${why ? `<details class="why"><summary>${why[0]}</summary><p>${why[1]}</p></details>` : ""}</div>`;
     const cv = box.querySelector("canvas"), c = cv.getContext("2d"), ro = box.querySelector(".readout"), r = S.rng(1000 + n);
     const btnEls = [...box.querySelectorAll(".simctl button")], labels = () => def.btns.forEach((b, i) => { const t = typeof b[0] === "function" ? b[0](s) : b[0]; if (btnEls[i].textContent !== t) btnEls[i].textContent = t; });
-    let s = def.init(r, U), last = 0, vis = true, raf = 0, k = 1, lastRead = "", acc = 0;
+    const init = () => { const st = def.init(r, U, O); st.o = O; return st; };
+    let s = init(), last = 0, vis = true, raf = 0, k = 1, lastRead = "", acc = 0;
     const size = () => { const d = Math.min(2, window.devicePixelRatio || 1), w = Math.max(cv.clientWidth || 960, 300); k = w / W; cv.style.height = H * k + "px"; cv.width = Math.round(w * d); cv.height = Math.round(H * k * d); c.setTransform(d * k, 0, 0, d * k, 0, 0); };
     const read = () => { const html = def.read(s, U).map(v => `<div><b${v[2] ? ` style="color:${v[2]}"` : ""}>${v[0]}</b><span>${v[1]}</span></div>`).join(""); if (html !== lastRead) { ro.innerHTML = html; lastRead = html; } };
     const frame = now => { raf = 0; if (!box.isConnected) return; const dt = Math.min(.05, last ? (now - last) / 1000 : .016); last = now; def.tick && def.tick(s, dt, r, U); tickFly(s, dt);
       c.clearRect(0, 0, W, H); def.draw(c, s, now / 1000, U); drawFly(c, s); acc += dt; if (acc > .08) { acc = 0; read(); } if (vis) raf = requestAnimationFrame(frame); };
     const go = () => { if (!raf && vis) { last = 0; raf = requestAnimationFrame(frame); } };
-    box.querySelector(".simctl").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; const f = def.btns[+b.dataset.b][1]; const out = f(s, r, U); if (out && out.reset) { s = def.init(r, U); } labels(); read(); go(); });
+    box.querySelector(".simctl").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; const f = def.btns[+b.dataset.b][1]; const out = f(s, r, U); if (out && out.reset) { s = init(); } labels(); read(); go(); });
     size(); labels(); read();
     let autoDone = def.auto === false || matchMedia("(prefers-reduced-motion: reduce)").matches;
     const autoRun = () => { if (autoDone || !box.isConnected) return; autoDone = true; setTimeout(() => { if (!box.isConnected) return; def.btns[0][1](s, r, U); labels(); read(); go(); }, 500); };
