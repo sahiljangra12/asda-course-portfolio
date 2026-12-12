@@ -19,50 +19,52 @@ html, body { width: 1280px; height: 720px; overflow: hidden; background: #0f0d0b
 .q.last { color: #f08a9b; }
 .sub { font: 500 25px/1.45 Barlow; color: #d8d1c6; }
 .serif { font-family: "Source Serif 4", Georgia, serif; }
-.keys { position: absolute; left: 80px; right: 80px; bottom: 120px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; }
+.keys { position: absolute; left: 72px; width: 548px; top: 404px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px 28px; }
 .keys::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: rgba(255,255,255,.22); opacity: var(--ko, 0); }
 .pills { position: absolute; left: 80px; top: 250px; display: flex; gap: 18px; align-items: center; } .pills b { font: 700 26px/1 Barlow; text-transform: uppercase; letter-spacing: .06em; padding: 20px 26px; border-radius: 14px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.2); opacity: 0; } .pills i { font-style: normal; color: #e9b65c; font-size: 30px; opacity: 0; }
 #bell { position: absolute; right: 0; top: 60px; width: 760px; height: 560px; opacity: 0; }
-.keys div { padding: 20px 20px 0 0; opacity: 0; } .keys b { display: block; font: 700 40px/1 Barlow; } .keys span { display: block; margin-top: 10px; font: 700 13px/1.35 Barlow; letter-spacing: .14em; text-transform: uppercase; color: #b9b2a8; }
+.keys div { padding: 16px 0 6px; opacity: 0; } .keys b { display: block; font: 700 34px/1 Barlow; white-space: nowrap; } .keys span { display: block; margin-top: 8px; font: 700 12px/1.3 Barlow; letter-spacing: .12em; text-transform: uppercase; color: #cfc8bd; max-width: 250px; }
+#bd { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; }
+#dim { position: absolute; inset: 0; background: rgba(10,8,7,.78); opacity: 0; }
+body.home .keys { left: 72px; width: 1136px; top: 430px; grid-template-columns: repeat(4, 1fr); }
 .keys div:nth-child(2) b { color: #f08a9b; } .keys div:nth-child(3) b { color: #7fd0a8; } .keys div:nth-child(4) b { color: #e9b65c; }
-#cap { position: absolute; left: 0; right: 0; bottom: 34px; text-align: center; font: 500 23px/1.35 Barlow; color: #fff; padding: 0 120px; text-shadow: 0 2px 10px rgba(0,0,0,.9); }
+#cap { position: absolute; left: 0; right: 0; bottom: 40px; height: 64px; display: flex; align-items: flex-end; justify-content: center; text-align: center; font: 500 23px/1.4 Barlow; color: #fff; padding: 0 170px; text-shadow: 0 2px 10px rgba(0,0,0,.9); }
 #cap span { background: rgba(15,13,11,.62); padding: 5px 14px; border-radius: 8px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 #bar { position: absolute; left: 0; bottom: 0; height: 4px; background: linear-gradient(90deg, #9b1c31, #e9b65c); }
 #brand { position: absolute; left: 44px; top: 34px; display: flex; align-items: center; gap: 12px; font: 700 15px/1 Barlow; letter-spacing: .34em; text-transform: uppercase; color: #fbfaf7; opacity: .9; }
 #tagr { position: absolute; right: 44px; top: 36px; font: 700 13px/1 Barlow; letter-spacing: .22em; text-transform: uppercase; color: #b9b2a8; }
 .grid6 { position: absolute; left: 80px; right: 80px; top: 210px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
-.grid6 .g { border-radius: 14px; overflow: hidden; background: #fffdf9; aspect-ratio: 3/2; box-shadow: 0 30px 50px -24px rgba(0,0,0,.8); opacity: 0; } .grid6 canvas { width: 100%; height: 100%; display: block; }
+.grid6 .g { border-radius: 14px; overflow: hidden; background: #100d0b; aspect-ratio: 16/9; border: 1px solid rgba(255,255,255,.14); box-shadow: 0 30px 50px -24px rgba(0,0,0,.8); opacity: 0; } .grid6 canvas { width: 100%; height: 100%; display: block; }
 </style></head><body>
-<div id="stage"><div id="glow"></div>
+<div id="stage"><canvas id="bd" width="1280" height="720"></canvas><div id="glow" style="opacity:.0"></div><div id="dim"></div>
   <canvas id="bell" width="1520" height="1120"></canvas>
   <div class="card" id="sc"><canvas id="scv" width="1440" height="960"></canvas></div>
   <div class="shot" id="s-hook"></div><div class="shot" id="s-intro"></div><div class="shot" id="s-data"></div><div class="shot" id="s-step"></div><div class="shot" id="s-answer"></div><div class="shot" id="s-end"></div>
   <div class="keys" id="keys"></div><div id="vig"></div>
   <div id="brand"><svg width="34" height="16" viewBox="0 0 34 16"><path d="M1 15c8 0 9-14 16-14s8 14 16 14" fill="none" stroke="#f08a9b" stroke-width="2.4"/></svg>ASDA Lab</div><div id="tagr"></div>
   <div id="cap"></div><div id="bar"></div></div>
-<script src="assets/js/stats.js"></script><script src="assets/js/scenes.js"></script><script src="assets/js/stories.js"></script>
+<script src="assets/js/stats.js"></script><script src="assets/js/backdrops.js"></script><script src="assets/js/stories.js"></script>
 <script>
 const $ = s => document.querySelector(s), cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), E = t => t <= 0 ? 0 : t >= 1 ? 1 : 1 - Math.pow(1 - t, 3), EIO = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2, L = (a, b, t) => a + (b - a) * t;
 const id = new URLSearchParams(location.search).get("ds") || "p01", HOME = id === "home";
-let F = null, ST = null, scSt = {}, grid = [];
+let F = null, ST = null, scSt = {}, grid = [], bdSt = {};
 const HOMEST = { title: "Learn statistics by running it", code: "ASDA Lab", data: { h: "Twenty topics. Twenty experiments." }, steps: [{ h: "Eleven real datasets" }, { h: "Every dataset told as a story" }], keys: [["20", "topics with simulations"], ["11", "real datasets"], ["96", "exam practice parts"], ["11", "narrated films"]], verdict: { h: "Press a button. Watch what happens. Understand why." } };
 const sceneIds = HOME ? ["p01", "p02", "p03", "p04", "p06", "p07", "p09", "p10"] : [id];
 async function boot(film) {
   F = film; ST = HOME ? HOMEST : STORIES[id];
   await document.fonts.ready; await Promise.all(["500 20px Barlow", "700 20px Barlow", "600 20px 'Source Serif 4'"].map(f => document.fonts.load(f)));
-  if (sceneIds.includes("p08")) window.__p08 = await fetch("assets/data/p08.json").then(r => r.json());
   if (sceneIds.includes("p10")) { const j = await fetch("assets/data/p10.json").then(r => r.json()), V = j.V, pts = []; for (let i = 0; i < V.length; i += 27) pts.push([V[i], V[i + 1], V[i + 2]]); window.__p10 = pts; }
   const hook = F.shots.find(s => s.name === "hook"), qs = hook.text.match(/[^?]+\?/g) || [hook.text];
-  $("#s-hook").innerHTML = `<div style="position:absolute;left:80px;top:150px;width:${HOME ? 1120 : 520}px"><div class="kick" style="margin-bottom:26px">${HOME ? "A question" : "Before we start, a question for you"}</div>${qs.map((q, i) => `<div class="q${i === qs.length - 1 && qs.length > 1 ? " last" : ""}" style="${HOME ? "font-size:64px" : ""}">${q.trim().replace(/^And /, "").replace(/^./, c => c.toUpperCase())}</div>`).join("")}</div>`;
-  $("#s-intro").innerHTML = `<div style="position:absolute;left:80px;top:${HOME ? 190 : 170}px;width:${HOME ? 1120 : 560}px"><div class="kick" style="margin-bottom:22px">${HOME ? "Applied Statistics and Data Science I" : "Dataset " + id.toUpperCase().replace("OFFICE", "T16") + " · ASDA Lab"}</div><div class="big" style="${HOME ? "font-size:88px" : ST.title.length > 48 ? "font-size:52px" : ""}">${HOME ? "Learn statistics<br><span class='serif' style='font-style:italic;font-weight:400;text-transform:none;color:#f08a9b'>by running it</span>" : ST.title}</div></div>`;
-  $("#s-data").innerHTML = HOME ? `<div style="position:absolute;left:80px;top:120px"><div class="kick" style="margin-bottom:18px">Step by step</div><div class="big" style="font-size:54px">${ST.data.h}</div></div><canvas id="galton" width="2240" height="760" style="position:absolute;left:80px;top:250px;width:1120px;height:380px"></canvas>` : `<div style="position:absolute;left:80px;top:180px;width:540px"><div class="kick" style="margin-bottom:22px">The data</div><div class="big" style="font-size:58px">${ST.data.h}</div></div>`;
-  $("#s-step").innerHTML = ST.steps.map((s, i) => `<div class="stp" style="position:absolute;left:80px;top:${HOME ? 100 : 150}px;width:${HOME ? 1120 : 1120}px;opacity:0"><div class="kick" style="margin-bottom:22px;color:#7fd0a8">${HOME ? "The datasets" : (ST.steps.length > 1 ? "Question " + (i + 1) + " of " + ST.steps.length : "The question")}</div><div class="big" style="font-size:${HOME ? 50 : s.h.length > 56 ? 40 : s.h.length > 36 ? 46 : 54}px;max-width:${HOME ? 1120 : 570}px">${s.h}</div></div>`).join("") + (HOME ? `<div class="grid6">${sceneIds.map(k => `<div class="g"><canvas width="720" height="480" data-k="${k}"></canvas></div>`).join("")}</div><div class="pills">${["The data", "The questions", "The method", "The answer"].map((x, i) => (i ? "<i>→</i>" : "") + `<b>${x}</b>`).join("")}</div>` : "");
-  $("#s-answer").innerHTML = `<div style="position:absolute;left:120px;right:120px;top:190px;text-align:center"><div class="kick" style="margin-bottom:26px;color:#7fd0a8">✓ ${HOME ? "Welcome" : "The answer"}</div><div class="big" style="font-size:${ST.verdict.h.length > 90 ? 44 : ST.verdict.h.length > 60 ? 52 : 62}px">${ST.verdict.h}</div></div>`;
+  $("#s-hook").innerHTML = `<div style="position:absolute;left:80px;top:150px;width:${HOME ? 620 : 548}px"><div class="kick" style="margin-bottom:26px">${HOME ? "A question" : "Before we start, a question for you"}</div>${qs.map((q, i) => `<div class="q${i === qs.length - 1 && qs.length > 1 ? " last" : ""}" style="font-size:${HOME ? 58 : q.length > 46 ? 32 : 38}px">${q.trim().replace(/^And /, "").replace(/^./, c => c.toUpperCase())}</div>`).join("")}</div>`;
+  $("#s-intro").innerHTML = `<div style="position:absolute;left:72px;top:${HOME ? 190 : 170}px;width:${HOME ? 640 : 548}px"><div class="kick" style="margin-bottom:22px">${HOME ? "Applied Statistics and Data Science I" : "Dataset " + id.toUpperCase().replace("OFFICE", "T16") + " · ASDA Lab"}</div><div class="big" style="font-size:${HOME ? 76 : ST.title.length > 44 ? 44 : 54}px">${HOME ? "Learn statistics<br><span class='serif' style='font-style:italic;font-weight:400;text-transform:none;color:#f08a9b'>by running it</span>" : ST.title}</div></div>`;
+  $("#s-data").innerHTML = HOME ? `<div style="position:absolute;left:80px;top:120px"><div class="kick" style="margin-bottom:18px">Step by step</div><div class="big" style="font-size:54px">${ST.data.h}</div></div><canvas id="galton" width="2240" height="760" style="position:absolute;left:80px;top:250px;width:1120px;height:380px"></canvas>` : `<div style="position:absolute;left:72px;top:180px;width:548px"><div class="kick" style="margin-bottom:22px">The data</div><div class="big" style="font-size:${ST.data.h.length > 34 ? 46 : 56}px">${ST.data.h}</div></div>`;
+  $("#s-step").innerHTML = ST.steps.map((s, i) => `<div class="stp" style="position:absolute;left:72px;top:${HOME ? 100 : 130}px;width:${HOME ? 1136 : 548}px;opacity:0"><div class="kick" style="margin-bottom:22px;color:#7fd0a8">${HOME ? "The datasets" : (ST.steps.length > 1 ? "Question " + (i + 1) + " of " + ST.steps.length : "The question")}</div><div class="big" style="font-size:${HOME ? 50 : s.h.length > 62 ? 34 : s.h.length > 40 ? 40 : 48}px;max-width:${HOME ? 1120 : 548}px">${s.h}</div></div>`).join("") + (HOME ? `<div class="grid6">${sceneIds.map(k => `<div class="g"><canvas width="640" height="360" data-k="${k}"></canvas></div>`).join("")}</div><div class="pills">${["The data", "The questions", "The method", "The answer"].map((x, i) => (i ? "<i>→</i>" : "") + `<b>${x}</b>`).join("")}</div>` : "");
+  $("#s-answer").innerHTML = `<div style="position:absolute;left:140px;right:140px;top:170px;text-align:center"><div class="kick" style="margin-bottom:26px;color:#7fd0a8">✓ ${HOME ? "Welcome" : "The answer"}</div><div class="big" style="font-size:${ST.verdict.h.length > 100 ? 40 : ST.verdict.h.length > 70 ? 46 : 56}px">${ST.verdict.h}</div></div>`;
   $("#s-end").innerHTML = `<div style="position:absolute;inset:0;display:grid;place-items:center;text-align:center"><div><svg width="150" height="70" viewBox="0 0 34 16"><path id="logo" d="M1 15c8 0 9-14 16-14s8 14 16 14" fill="none" stroke="#f08a9b" stroke-width="1.6" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/></svg><div style="font:700 44px/1 Barlow;letter-spacing:.4em;text-transform:uppercase;margin:22px 0 18px 18px">ASDA Lab</div><div class="sub" style="font-size:21px">${HOME ? "Twenty topics · eleven datasets · exam practice" : "Explore the full story, the data and the report"}</div><div style="margin-top:14px;font:700 15px Barlow;letter-spacing:.14em;color:#e9b65c">sahiljangra12.github.io/asda-course-portfolio</div></div></div>`;
   $("#keys").innerHTML = ST.keys.map(k => `<div><b>${k[0]}</b><span>${k[1]}</span></div>`).join("");
   $("#tagr").textContent = HOME ? "Johns Hopkins · EN.553.413/613" : (ST.title.length > 44 ? "" : "");
-  if (HOME) { grid = [...document.querySelectorAll(".grid6 canvas")].map(cv => ({ cv, c: cv.getContext("2d"), k: cv.dataset.k, st: SCENES.S[cv.dataset.k].init ? SCENES.S[cv.dataset.k].init() : {} })); $("#sc").style.display = "none"; galtonInit(); }
-  else scSt = SCENES.S[id].init ? SCENES.S[id].init() : {};
+  $("#sc").style.display = "none"; if (HOME) { document.body.classList.add("home"); grid = [...document.querySelectorAll(".grid6 canvas")].map(cv => ({ cv, c: cv.getContext("2d"), k: cv.dataset.k, st: cv.dataset.k === "p10" ? { req: 1, P: window.__p10 } : {} })); galtonInit(); }
+  bdSt = id === "p10" ? { req: 1, P: window.__p10 } : {};
   window.READY = true;
 }
 /* deterministic Galton board for the home film */
@@ -75,15 +77,16 @@ function galton(t) { const cv = $("#galton"); if (!cv) return; const c = cv.getC
   const ox = 620; c.font = "700 13px Barlow"; c.fillStyle = "#b9b2a8"; c.fillText("DROP BALLS THROUGH PEGS", 20, 10); c.fillText("SHUFFLE THE LABELS", ox, 10); c.fillText("TRAIN A NETWORK", ox + 290, 10);
   const r2 = S.rng(5); for (let i = 0; i < 40; i++) { const bx = ox + r2.u() * 220, grp = i < 20 ? 0 : 1, sw = Math.floor(t / 1.3 + i * .37) % 2 === 0 ? grp : 1 - grp, tt = cl((t / 1.3 % 1) * 3), y0 = 70 + (1 - sw) * 0 + grp * 0, ya = 60 + sw * 90 + r2.u() * 40, yb = 60 + (1 - sw) * 90 + r2.u() * 40; c.fillStyle = grp ? "#f08a9b" : "#b9b2a8"; c.beginPath(); c.arc(bx, L(yb, ya, E(tt)), 5, 0, 6.3); c.fill(); }
   const nx = ox + 290, r3 = S.rng(9); const bend = cl((t - 2) / 4); for (let i = 0; i < 90; i++) { const inner = i % 2 === 0, rad = inner ? Math.abs(r3.normal(.3, .16)) : r3.normal(1, .13), th = r3.u() * 6.283; c.fillStyle = inner ? "#7fd0a8" : "#f08a9b"; c.beginPath(); c.arc(nx + 110 + rad * 85 * Math.cos(th), 130 + rad * 85 * Math.sin(th), 3.4, 0, 6.3); c.fill(); }
-  c.strokeStyle = "#fff"; c.lineWidth = 2.5; c.beginPath(); for (let i = 0; i <= 80; i++) { const th = i / 80 * 6.283, R = L(260, 56, E(bend)), cxx = nx + 110 + L(-200, 0, E(bend)), x = cxx + R * Math.cos(th) * L(.25, 1, E(bend)), y = 130 + R * Math.sin(th); i ? c.lineTo(x, y) : c.moveTo(x, y); } c.stroke(); }
+  c.strokeStyle = "#fff"; c.lineWidth = 2.5; c.beginPath(); for (let i = 0; i <= 80; i++) { const th = i / 80 * 6.283, wob = (1 - E(bend)) * 14 * Math.sin(th * 3 + t * 1.4), R = L(84, 56, E(bend)) + wob * .7, cxx = nx + 110, _y = 6, x = cxx + R * Math.cos(th), y = 136 + R * Math.sin(th); i ? c.lineTo(x, y) : c.moveTo(x, y); } c.stroke(); }
 let BL = null; function bell(t) { if (!BL) { const r = S.rng(41); BL = Array.from({ length: 1300 }, (_, i) => { let m = 0; for (let j = 0; j < 30; j++) m += r.u() < .5 ? r.normal(-2, 1) : r.normal(3, .5); return { k: Math.max(0, Math.min(44, Math.floor((m / 30 - .5 + 1.55) / 3.1 * 45))), t0: .3 + i * .012 + r.u() * .3, vx: r.u() }; }); }
   const c = $("#bell").getContext("2d"); c.setTransform(2, 0, 0, 2, 0, 0); c.clearRect(0, 0, 760, 560); const cnt = new Array(45).fill(0), base = 520, dot = 3.1, stp = 7, cols = k => { const u = k / 44; return `rgb(${Math.round(L(233, 190, u))},${Math.round(L(182, 60, u))},${Math.round(L(92, 80, u))})`; };
   BL.forEach(b => { const u = t - b.t0; if (u < 0) return; const x = 40 + (b.k + .5) * 15.4, ty = base - dot - cnt[b.k] * stp, fall = 60 + u * u * 900 + u * 200; if (fall >= ty) { c.fillStyle = cols(b.k); c.beginPath(); c.arc(x, ty, dot, 0, 6.3); c.fill(); cnt[b.k]++; } else { c.fillStyle = cols(b.k); c.beginPath(); c.arc(x, fall, dot, 0, 6.3); c.fill(); } });
   c.strokeStyle = "rgba(255,255,255,.25)"; c.beginPath(); c.moveTo(30, base + .5); c.lineTo(740, base + .5); c.stroke(); }
 function render(t) {
   const sh = n => F.shots.find(s => s.name === n), vis = (s, fi = .5, fo = .45) => s ? cl((t - s.t0) / fi) * cl((s.t1 - t) / fo) : 0, loc = s => t - s.t0;
+  { const c = $("#bd").getContext("2d"); c.setTransform(.8, 0, 0, .8, 0, 0); BACK.B[HOME ? "home" : id](c, t + 1.5, bdSt); }
   const g = $("#glow").style; g.setProperty("--gx", (30 + 18 * Math.sin(t * .11)) + "%"); g.setProperty("--gy", (34 + 12 * Math.cos(t * .09)) + "%"); g.setProperty("--hx", (74 + 14 * Math.cos(t * .07)) + "%"); g.setProperty("--hy", (62 + 14 * Math.sin(t * .1)) + "%");
-  const hook = sh("hook"), intro = sh("intro"), data = sh("data"), ans = sh("answer"), end = sh("end"), steps = F.shots.filter(s => s.name.startsWith("step"));
+  if (HOME) $("#dim").style.background = "rgba(10,8,7,.9)"; const hook = sh("hook"), intro = sh("intro"), data = sh("data"), ans = sh("answer"), end = sh("end"), steps = F.shots.filter(s => s.name.startsWith("step"));
   /* hook */
   const hv = vis(hook); $("#s-hook").style.opacity = hv; const qs = [...document.querySelectorAll("#s-hook .q")], vd = hook.v1 - hook.v0; qs.forEach((q, i) => { const a = E(cl((t - (hook.v0 + vd * i / qs.length - .15)) / .5)); q.style.opacity = a; q.style.transform = `translateY(${(1 - a) * 22}px)`; });
   /* intro */
@@ -97,19 +100,16 @@ function render(t) {
   const kS = HOME ? steps[1] : steps[0], kE = steps[steps.length - 1]; document.querySelectorAll("#keys div").forEach((d, i) => { const a = E(cl((t - (kS.t0 + .8 + i * .35)) / .6)) * cl((kE.t1 - t) / .4); d.style.opacity = a; d.style.transform = `translateY(${(1 - E(cl((t - (kS.t0 + .8 + i * .35)) / .6))) * 18}px)`; });
   $("#keys").style.setProperty("--ko", E(cl((t - (kS.t0 + .6)) / .6)) * cl((kE.t1 - t) / .4));
   if (HOME) { const s1 = steps[1]; document.querySelectorAll(".pills b, .pills i").forEach((el, i) => { const a = E(cl((t - (s1.t0 + .5 + i * .32)) / .5)) * cl((s1.t1 - t) / .4); el.style.opacity = a; el.style.transform = `translateY(${(1 - a) * 14}px)`; });
-    const bv = Math.max(vis(hook), vis(intro), vis(ans) * .3, cl((t - end.t0) / .6) * .25); $("#bell").style.opacity = bv; if (bv > 0) bell(t); }
-  if (HOME) { const s0 = steps[0]; document.querySelectorAll(".grid6 .g").forEach((el, i) => { const a = E(cl((t - (s0.t0 + .5 + i * .55)) / .6)) * cl((s0.t1 - t) / .4); el.style.opacity = a; el.style.transform = `translateY(${(1 - a) * 20}px) scale(${.94 + .06 * a})`; }); if (t > s0.t0 && t < s0.t1 + .2) grid.forEach(G => { G.c.setTransform(1, 0, 0, 1, 0, 0); G.c.clearRect(0, 0, 720, 480); SCENES.S[G.k].draw(G.c, t - s0.t0 + 3, G.st); }); }
+    }
+  if (HOME) { const s0 = steps[0]; document.querySelectorAll(".grid6 .g").forEach((el, i) => { const a = E(cl((t - (s0.t0 + .5 + i * .55)) / .6)) * cl((s0.t1 - t) / .4); el.style.opacity = a; el.style.transform = `translateY(${(1 - a) * 20}px) scale(${.94 + .06 * a})`; }); if (t > s0.t0 && t < s0.t1 + .2) grid.forEach(G => { G.c.setTransform(.6, 0, 0, .6, -320, -90); BACK.B[G.k](G.c, t - s0.t0 + 5, G.st); }); }
   /* answer + end */
   $("#s-answer").style.opacity = vis(ans); $("#s-answer").firstChild.style.transform = `scale(${.96 + .04 * E(cl(loc(ans) / 1.2))})`;
   const ev = cl((t - end.t0) / .6); $("#s-end").style.opacity = ev; const lg = $("#logo"); if (lg) lg.setAttribute("stroke-dashoffset", 1 - EIO(cl((t - end.t0 - .2) / 1.4)));
   $("#brand").style.opacity = .9 * (1 - ev) * cl(t / .8);
-  /* scene card choreography (dataset films) */
-  if (!HOME) { const c = $("#scv").getContext("2d"); c.setTransform(2, 0, 0, 2, 0, 0); c.clearRect(0, 0, 720, 480); SCENES.S[id].draw(c, t + 2, scSt);
-    const P = { hook: [680, 150, 520, 1], intro: [690, 130, 510, 1], data: [690, 130, 510, 1], step: [690, 130, 510, 1], answer: [390, 60, 500, .0], end: [390, 60, 500, 0] };
-    const key = t < intro.t0 ? "hook" : t < data.t0 ? "intro" : t < steps[0].t0 ? "data" : t < ans.t0 ? "step" : t < end.t0 ? "answer" : "end", order = ["hook", "intro", "data", "step", "answer", "end"], cur = P[key], prevK = order[Math.max(0, order.indexOf(key) - 1)], prev = P[prevK], st0 = { hook: 0, intro: intro.t0, data: data.t0, step: steps[0].t0, answer: ans.t0, end: end.t0 }[key], m = EIO(cl((t - st0) / .9));
-    const x = L(prev[0], cur[0], m), y = L(prev[1], cur[1], m), w = L(prev[2], cur[2], m), op = L(prev[3], cur[3], m) * cl(t / .8), sc = $("#sc").style; sc.left = x + "px"; sc.top = y + "px"; sc.width = w + "px"; sc.height = w * 2 / 3 + "px"; sc.opacity = op; sc.transform = `scale(${1 + .03 * Math.sin(t * .35)})`; }
+  /* darken the backdrop behind centred text */
+  $("#dim").style.opacity = Math.max(vis(ans) * .9, cl((t - end.t0) / .6), HOME ? Math.max(vis(data), stv) * 1.18 : 0);
   /* captions */
-  let cap = ""; for (const s of F.shots) { if (!s.text || t < s.v0 - .1 || t > s.v1 + .25) continue; const parts = s.text.match(/[^.?!:]+[.?!:]+/g) || [s.text], tot = parts.reduce((a, p) => a + p.length, 0); let acc = s.v0; for (const p of parts) { const d = (s.v1 - s.v0) * p.length / tot; if (t < acc + d + .05) { cap = p.trim(); break; } acc += d; } if (!cap) cap = parts[parts.length - 1].trim(); }
+  let cap = ""; for (const sh2 of F.shots) for (const q of (sh2.caps || [])) if (t >= q.t0 - .08 && t <= q.t1 + .3) cap = q.s;
   $("#cap").innerHTML = cap ? `<span>${cap}</span>` : ""; $("#bar").style.width = (100 * t / F.dur) + "%";
 }
 window.boot = boot; window.render = render;
