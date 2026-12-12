@@ -435,3 +435,11 @@ html.proj .sim .readout b { font-size: 2.1rem; } html.proj .sim .cap { font-size
   .simctl { gap: 6px; } .simctl .btn { width: auto; flex: 0 1 auto; padding: 9px 12px; font-size: .7rem; letter-spacing: .06em; }
   .simstage::after { content: "Swipe to see the whole picture →"; display: block; padding: 6px 10px; font: 600 .7rem Barlow, sans-serif; color: var(--dim, #6b645c); position: sticky; left: 0; }
 }
+
+/* hero: never slide under the fixed header, caption out of the chart */
+.hero { min-height: max(640px, 100svh); padding-top: 112px; align-items: center; }
+.hero .inner { padding-bottom: 64px; }
+.hero .cap { display: none !important; }
+.hero .hnote { margin: 14px 0 0; max-width: 46ch; font-size: .92rem; line-height: 1.55; color: var(--dim, #6b645c); opacity: 0; animation: fadeup .7s var(--ease) .9s forwards; }
+@media (prefers-reduced-motion: reduce) { .hero .hnote { animation: none; opacity: 1; } }
+.hero canvas { top: 96px; height: calc(100% - 96px); }
