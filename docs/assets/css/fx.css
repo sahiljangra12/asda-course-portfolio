@@ -705,3 +705,25 @@ html.proj .codenum, html.proj .codeedit textarea, html.proj .codeout { font-size
 html.proj .top { background: #fff; border-bottom: 2px solid #17140f; }
 .scrollcue span { background: #17140f !important; } .pcard .pc-bg { display: block; }
 .sopen.hasph .scrollcue { display: none; }
+
+/* ---------- Exams: reading plots and tables ---------- */
+.excard.final { border-top-color: var(--acc); } .excard.kit { border-top-color: var(--ochre); } .excard.kit .k { color: var(--ochre); }
+.exq.rk > header .chip { padding: 4px 10px; font-size: .78rem; text-decoration: none; white-space: nowrap; }
+.rkbody { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); gap: 26px; align-items: center; padding: 20px 22px 18px; }
+.rkbody.tb { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.rkbody.wd { grid-template-columns: minmax(0, 1fr); gap: 18px; } .rkbody.wd .rkfig { max-width: 940px; } .rkbody.wd .rktext p, .rkbody.tb .rktext p { max-width: 100ch; }
+.rkfig { margin: 0; padding: 14px 14px 10px; background: #fff; border: 1px solid var(--gb); border-radius: 12px; }
+.rkfig img { display: block; width: 100%; height: auto; max-height: 420px; object-fit: contain; }
+.rktext p { margin: 0 0 .8em; color: var(--ink); font-size: 1.04rem; max-width: 70ch; } .rktext p:last-child { margin-bottom: 0; }
+.rktext b { color: var(--acc); }
+.rktable { overflow-x: auto; padding: 4px 0 2px; }
+table.data.rk { width: auto; min-width: min(100%, 420px); margin: 0; font-size: 1rem; background: #fff; border: 1px solid var(--gb); border-radius: 10px; border-collapse: separate; border-spacing: 0; overflow: hidden; }
+table.data.rk th, table.data.rk td { padding: 9px 16px; text-align: center; white-space: nowrap; border-bottom: 1px solid var(--gb); }
+table.data.rk th { font-size: .82rem; letter-spacing: .04em; text-transform: none; background: var(--paper2); border-bottom: 1.5px solid var(--gb2); color: var(--ink); }
+table.data.rk th:first-child, table.data.rk td:first-child { text-align: left; font-weight: 600; }
+table.data.rk tr:last-child td { border-bottom: 0; }
+.rknote { margin: 10px 0 0; color: var(--soft); font-size: .98rem; max-width: 96ch; }
+html.proj .rktext p, html.proj table.data.rk { font-size: 1.14rem; }
+@media (max-width: 860px) { .rkbody { grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 16px 16px 14px; } .part .act { padding-left: 0; } .part .sol { margin-left: 0; } }
+@media print { .rkbody { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 700px) { .rkbody.wd .rkfig { overflow-x: auto; } .rkbody.wd .rkfig img { min-width: 600px; max-height: none; } }
