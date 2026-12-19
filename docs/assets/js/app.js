@@ -12,59 +12,22 @@
   const MACC = { m1: ["#22d3ee", "#3b82f6"], m2: ["#34d399", "#22d3ee"], m3: ["#f472b6", "#e879f9"], m4: ["#fbbf24", "#fb923c"], m5: ["#818cf8", "#22d3ee"], m6: ["#e879f9", "#818cf8"], m7: ["#fb923c", "#f43f5e"], m8: ["#9b1c31", "#1d6a47"] };
   const acc = () => "";
   function home() {
-    const R = window.REPORTS(), C2 = window.CONCEPTS || {}, words = "Learn statistics by running it".split(" ");
-    const steps = [["#topics", "01", "Learn", "Each topic in plain words with its key formula.", ["#22d3ee", "#3b82f6"]], ["#labs", "02", "Play", "Fifteen labs: move a slider and watch the mathematics respond.", ["#34d399", "#22d3ee"]], ["#datasets", "03", "Apply", "Ten real datasets: predict, explore, analyse, read the report.", ["#e879f9", "#818cf8"]], ["#concepts", "04", "Review", "Every concept with its formula, plain words and a self-test.", ["#fb923c", "#f43f5e"]]];
-    
-    main.innerHTML = `<section class="hero"><canvas id="hero" aria-hidden="true"></canvas>
-        <div class="inner"><p class="kicker">Applied statistics, hands on</p><h1>${words.map((w, i) => `<span class="w${i >= 3 ? " em" : ""}" style="--i:${i}">${w}</span>`).join(" ")}</h1>
-          <p class="lede">Twenty topics, each with a simulation you run yourself, fifteen labs you can steer, all ten of the course's project datasets worked through, and exam practice with worked solutions. Move a slider and see the mathematics respond, on real data.</p>
-          <div class="btnrow"><a class="btn solid" href="#start">Start from zero</a><a class="btn" href="#topics">All 20 topics</a><a class="btn" href="#code">Code space</a></div>
-          <button class="hsearch" type="button" data-search><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span>Search topics, labs, datasets, concepts</span><kbd class="kbd">/</kbd></button>
-          <div class="hctl"><b>Each dot averages</b>${[1, 2, 5, 30].map(n => `<button class="chip${n === 30 ? " on" : ""}" type="button" data-n="${n}">${n} draw${n > 1 ? "s" : ""}</button>`).join("")}</div><p class="hnote">Each falling dot is the average of random draws from a lopsided, two-humped population. With more draws per dot, the pile turns into a bell: the central limit theorem.</p></div>
-</section>
-      <div class="stats"><div><b>${LABS.length}</b><span>Interactive labs</span></div><div><b>20</b><span>Topics covered</span></div><div><b>${DSETS.length + 8}</b><span>Real datasets</span></div><div><b>${Object.keys(C2).length}</b><span>Concepts explained</span></div></div>
-      <section class="hsec hfilm"><button class="filmposter" type="button" data-film="home" aria-label="Play the ASDA Lab film"><img src="assets/film/home.jpg" alt="" loading="lazy"><span class="fp-shade"></span><span class="fp-play"><svg width="30" height="30" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z" fill="currentColor"/></svg></span><span class="fp-c"><span class="kicker">Watch first · ${FILMS.home || "45 seconds"}</span><b>ASDA Lab in under a minute</b><span>A narrated tour of the topics, the experiments and the eleven dataset stories.</span></span></button></section>
-      <section class="hsec"><div class="hsec-head"><p class="kicker">The course, topic by topic</p><h2>Twenty topics, each with an experiment you run</h2><p>Every topic opens with the idea in plain words, then a simulation you drive with buttons, a real-life example, the formulas read aloud and a check question.</p></div>
-        <div class="tgrid">${allItems().map(it => `<a class="ttile" href="#topics/${it.n}"><span class="tn">${String(it.n).padStart(2, "0")}</span><span class="tm">Module ${it.mi + 1}</span><b>${it.title}</b><span class="ts">${window.SIMS && SIMS.SIM[it.n] ? SIMS.SIM[it.n].title : ""}</span></a>`).join("")}</div></section>
-      <section class="hsec"><div class="hsec-head"><p class="kicker">Ten real datasets</p><h2>Where the data comes from</h2><p>Each dataset is told as a step-by-step story with a short narrated film, live analyses and a typeset report.</p></div>
+    const R = window.REPORTS(), C2 = window.CONCEPTS || {};
+    main.innerHTML = Studio.home() + `
+      <section class="hsec"><div class="hsec-head"><p class="kicker">Real data</p><h2>Explore the dataset stories</h2><p>Each dataset is told as a step-by-step story with a short narrated film, live analyses and a typeset report.</p></div>
         <div class="sgrid">${DSETS.filter(x => window.BACK && BACK.B[x.id]).map(x => `<a class="pcard" href="#datasets/${x.id}"><span class="pc-bg" data-back="${x.id}" data-still="1" data-hover="1" data-focus=".72"></span><span class="pc-shade"></span><span class="pc-c"><span class="code">${x.code}${FILMS[x.id] ? ` · film ${FILMS[x.id]}` : ""}</span><b>${window.STORIES && STORIES[x.id] ? STORIES[x.id].title : x.title}</b><span class="pc-go">Open the story →</span></span></a>`).join("")}</div>
         <div class="btnrow" style="margin-top:22px"><a class="btn" href="#datasets">All datasets, plus the Office data</a></div></section>
       <section class="hsec examstrip"><div class="hsec-head"><p class="kicker">Final exam preparation</p><h2>Practice with worked solutions</h2></div><div class="exgrid">${(window.EXAMS ? EXAMS.list : []).map(e => `<a class="excard ${e.kind}" href="#exams/${e.id}"><span class="k">${e.topics}</span><h3>${e.title}</h3><p>${e.sub}</p><span class="meta">${e.questions.length} questions · ${e.questions.reduce((a, q) => a + q.parts.length, 0)} parts</span></a>`).join("")}</div></section>
       <section class="hsec"><div class="hsec-head"><p class="kicker">More to explore</p><h2>Labs, concepts and data stories</h2></div>
         <div class="doors"><a href="#labs"><b>${LABS.length} labs</b><span>Longer experiments on real data: earthquakes, S&amp;P 500 returns, penguins, clinical data.</span><i>Open the labs →</i></a><a href="#concepts"><b>${Object.keys(C2).length} concepts</b><span>Every key idea with its formula in LaTeX and in plain words.</span><i>Browse concepts →</i></a><a href="#reports"><b>${R.length} data stories</b><span>Short investigations, from Michelson's speed of light to the iris data.</span><i>Read the stories →</i></a></div></section>`;
-    const cv = document.getElementById("hero"); stopHero = hero(cv, 30);
-    main.querySelector(".hctl").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; main.querySelectorAll(".hctl .chip").forEach(x => x.classList.toggle("on", x === b)); if (stopHero) stopHero(); stopHero = hero(cv, +b.dataset.n); });
-    FX.count(main.querySelector(".stats"), true, ".stats > div");
-  }
-
-  function hero(cv, nDraw = 30) {
-    const ctx = cv.getContext("2d"), dpr = Math.min(2, window.devicePixelRatio || 1); let W, H; const size = () => { W = cv.clientWidth; H = cv.clientHeight; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }; size();
-    const r = S.rng(30 + nDraw), draw1 = () => r.u() < 0.5 ? r.normal(-2, 1) : r.normal(3, 0.5), mu = 0.5, sd = Math.sqrt(0.5 * 5 + 0.5 * 9.25 - 0.25), se = sd / Math.sqrt(nDraw);
-    const span = nDraw === 1 ? [-5.5, 5] : [mu - 3.8 * se, mu + 3.8 * se], BINS = 45, lo = span[0], hi = span[1], counts = new Array(BINS).fill(0), falling = [], TOTAL = 1500, reduce = matchMedia("(prefers-reduced-motion: reduce)").matches; let made = 0, raf, dead = false;
-    const stops = [[196, 138, 40], [181, 112, 11], [155, 28, 49], [104, 18, 33]], col = t => { const u = Math.max(0, Math.min(0.999, t)) * 3, k = Math.floor(u), f2 = u - k; return `rgb(${stops[k].map((v, j) => Math.round(v + (stops[k + 1][j] - v) * f2)).join(",")})`; }, COLS = Array.from({ length: BINS }, (_, k) => col(k / (BINS - 1)));
-    const dens = v => nDraw === 1 ? 0.5 * S.normPdf(v, -2, 1) + 0.5 * S.normPdf(v, 3, 0.5) : S.normPdf(v, mu, se);
-    const next = () => { let t = 0; for (let j = 0; j < nDraw; j++) t += draw1(); made++; return Math.floor((t / nDraw - lo) / (hi - lo) * BINS); };
-    function frame() {
-      if (dead) return; ctx.clearRect(0, 0, W, H); const narrow = W < 700, gx = narrow ? W * 0.04 : W * 0.4, gw = narrow ? W * 0.92 : W * 0.56, base = H * (narrow ? 0.5 : 0.8), dot = Math.max(1.6, Math.min(3.4, gw / BINS / 2.5)), step = dot * 2 + 0.8, cap = Math.floor((base - H * 0.14) / step), scale = Math.max(1, Math.max(...counts) / cap);
-      counts.forEach((c, k) => { const n = Math.round(c / scale), x = gx + (k + 0.5) * gw / BINS; ctx.fillStyle = COLS[k]; for (let j = 0; j < n; j++) { ctx.beginPath(); ctx.arc(x, base - dot - j * step, dot, 0, 6.3); ctx.fill(); } }); ctx.shadowBlur = 0;
-      if (made > 80) { ctx.strokeStyle = "#17140f"; ctx.lineWidth = 2.5; ctx.beginPath(); for (let i = 0; i <= 160; i++) { const v = lo + (hi - lo) * i / 160, e = made * dens(v) * (hi - lo) / BINS / scale, x = gx + (v - lo) / (hi - lo) * gw, y = base - e * step; i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); } ctx.stroke(); ctx.shadowBlur = 0; }
-      ctx.strokeStyle = "rgba(23,20,15,.35)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(gx, base + 0.5); ctx.lineTo(gx + gw, base + 0.5); ctx.stroke();
-      for (let i = falling.length - 1; i >= 0; i--) { const d = falling[i]; d.y += d.v; d.v += 0.45; const ty = base - dot - Math.round(counts[d.k] / scale) * step; if (d.y >= ty) { counts[d.k]++; falling.splice(i, 1); continue; } ctx.fillStyle = COLS[d.k]; ctx.beginPath(); ctx.arc(gx + (d.k + 0.5) * gw / BINS, d.y, dot * 1.15, 0, 6.3); ctx.fill(); }
-      let add = made < 50 ? (Math.random() < 0.4 ? 1 : 0) : 5; while (add-- > 0 && made < TOTAL) { const k = next(); if (k >= 0 && k < BINS) falling.push({ k, y: -6, v: 3 + Math.random() * 3 }); }
-      if (made < TOTAL || falling.length) raf = requestAnimationFrame(frame);
-    }
-    if (reduce) while (made < TOTAL) { const k = next(); if (k >= 0 && k < BINS) counts[k]++; }
-    frame(); const onR = () => { size(); if (made >= TOTAL && !falling.length) frame(); }; window.addEventListener("resize", onR);
-    return () => { dead = true; cancelAnimationFrame(raf); window.removeEventListener("resize", onR); };
+    stopHero = Studio.plot(main);
   }
 
   /* ---------- Topics ---------- */
   const TOP = () => window.TOPICS || {}, allItems = () => M.flatMap((m, mi) => m.items.map(it => ({ ...it, m, mi })));
   function course(target) {
     if (target && /^\d+$/.test(target) && TOP()[+target]) return topic(+target);
-    main.innerHTML = `<div class="wrap"><div class="page-head"><p class="kicker">Twenty topics, eight modules</p><h1>Topics</h1><p>Start here if a word on this site is unfamiliar. Each topic explains the basics in plain words, defines the key terms, works through a real-life example you can change, reads every formula aloud, lists the common mistakes and ends with a check question.</p></div>
-      ${M.map((m, mi) => `<section class="tmod" id="${m.id}" style="${acc(MACC[m.id])}"><header><span class="mnum">Module ${num(mi)}</span><h2>${m.title}</h2><p>${m.blurb}</p></header>
-        <div class="tgrid">${m.items.map(it => { const t = TOP()[it.n] || {}; return `<a class="tcard" href="#topics/${it.n}"><span class="tn">${String(it.n).padStart(2, "0")}</span><h3>${it.title}</h3><p>${t.lede || it.summary}</p><span class="tex">${t.example ? "Example: " + t.example.title : ""}</span><span class="go">Open topic</span></a>`; }).join("")}</div></section>`).join("")}</div>`;
+    main.innerHTML = Studio.catalogue();
     if (target) { const e = document.getElementById(target); if (e) e.scrollIntoView(); }
   }
   function topic(n) {
@@ -72,21 +35,23 @@
     FX.accent(MACC[m.id][1], MACC[m.id][0]);
     const sec = (id, k, title) => `<h2 class="dsh" id="${id}"><span>${k}</span>${title}</h2>`;
     main.innerHTML = `<div class="wrap tp"><div class="page-head"><p class="kicker">Topic ${String(n).padStart(2, "0")} · Module ${num(it.mi)} · ${m.title}</p><h1>${it.title}</h1><p class="tlede">${t.lede}</p>
-        <div class="toc" style="margin-top:24px">${items.map(x => `<a class="chip${x.n === n ? " on" : ""}" href="#topics/${x.n}" title="${x.title.replace(/"/g, "")}">T${x.n}</a>`).join("")}</div>
+        ${Studio.topicActions(n)}
         <nav class="jump" aria-label="On this page"><a href="#" data-j="basics">Basics</a><a href="#" data-j="watch">Simulation</a><a href="#" data-j="terms">Key terms</a><a href="#" data-j="example">Example</a><a href="#" data-j="maths">The maths</a><a href="#" data-j="code">Code</a><a href="#" data-j="mistakes">Mistakes</a><a href="#" data-j="check">Check yourself</a></nav></div>
       ${sec("basics", "01", "The basics")}<ol class="basics">${t.basics.map(b => `<li>${b}</li>`).join("")}</ol>
-      ${sec("watch", "02", "Run the experiment")}<div class="simtabs" role="tablist"><button type="button" class="on" data-v="sim">Simulate it</button><button type="button" data-v="anim">Explain it step by step</button></div><div class="simbox"></div><div class="anim" hidden></div>
+      ${sec("watch", "02", "Run the experiment")}${Experiments.predict(n)}<div class="simtabs" role="tablist"><button type="button" class="on" data-v="sim">Simulate it</button><button type="button" data-v="anim">Explain it step by step</button></div><div class="simbox"></div><div class="anim" hidden></div>
       ${sec("terms", "03", "Key terms")}<dl class="terms">${t.terms.map(x => `<div><dt>${x[0]}</dt><dd>${x[1]}</dd></div>`).join("")}</dl>
       ${sec("example", "04", "Real-life example")}<section class="analysis"><div class="story"><h3>${ex.title}</h3><p>${ex.story}</p></div><div class="abox"></div></section>${t.example2 ? `<section class="analysis" style="margin-top:28px"><div class="story"><h3>${t.example2.title}</h3><p>${t.example2.story}</p></div><div class="abox abox2"></div></section>` : ""}
       ${sec("maths", "05", "The maths, in plain words")}<div class="fgrid">${t.formulas.map(x => `<div class="fcard"><div class="formula">$$${x[0]}$$</div><p><b>In words.</b> ${x[1]}</p></div>`).join("")}</div>
+      ${Studio.application(n)}
       ${window.CODE && CODE.T[n] ? `${sec("code", "", "Try it in code")}<p class="codelede">The same idea in a few lines of Python. It runs here in your browser: press Run, then change a number and run again.</p><div class="codebox" data-code="${n}"></div>` : ""}
       ${sec("mistakes", "06", "Common mistakes")}<ul class="mistakes">${t.mistakes.map(x => `<li>${x}</li>`).join("")}</ul>
       ${sec("check", "07", "Check yourself")}<div class="quiz"><p class="q">${t.quiz.q}</p><div class="opts">${t.quiz.options.map((o, k) => `<button type="button" data-i="${k}">${o}</button>`).join("")}</div><p class="why" hidden></p></div>
       ${sec("more", "", "Keep practising")}<div class="more">${it.labs.map(id => labById[id] ? `<a class="chip" href="#labs/${id}">Lab: ${labById[id].title}</a>` : "").join("")}<a class="chip" href="#concepts">All concepts</a><a class="chip" href="#datasets">Apply it to a dataset</a>${(window.EXAMS ? EXAMS.list.flatMap(e => e.questions.filter(q => q.topic === n).map(q => `<a class="chip" href="#exams/${e.id}/q${q.n}">Exam practice: ${e.title}, Q${q.n}</a>`)) : []).join("")}</div>
       <nav class="pager" aria-label="Previous and next topic">${prev ? `<a class="prev" href="#topics/${prev.n}"><small>Previous topic</small><span>${prev.title}</span></a>` : `<a class="prev" href="#topics"><small>All topics</small><span>Overview</span></a>`}${next ? `<a class="next" href="#topics/${next.n}"><small>Next topic</small><span>${next.title}</span></a>` : `<a class="next" href="#labs"><small>Finished all 20</small><span>Try the labs</span></a>`}</nav></div>`;
     math(main); fixHats(main);
+    Experiments.bindPrediction(main, n);
     main.querySelectorAll(".jump a").forEach(a => a.addEventListener("click", e => { e.preventDefault(); const x = document.getElementById(a.dataset.j); if (x) x.scrollIntoView({ behavior: "smooth" }); }));
-    const quiz = main.querySelector(".quiz"); quiz.addEventListener("click", e => { const b = e.target.closest("button"); if (!b || b.disabled) return; const ok = +b.dataset.i === t.quiz.answer;
+    const quiz = main.querySelector(".quiz"); quiz.addEventListener("click", e => { const b = e.target.closest("button[data-i]"); if (!b || b.disabled) return; const ok = +b.dataset.i === t.quiz.answer;
       quiz.querySelectorAll("button").forEach(x => { x.disabled = true; if (+x.dataset.i === t.quiz.answer) x.classList.add("right"); else if (x === b) x.classList.add("wrong"); });
       const w = quiz.querySelector(".why"); w.hidden = false; w.innerHTML = `<b>${ok ? "Correct." : "Not quite."}</b> ${t.quiz.why}`; fixHats(w); });
     main.querySelectorAll(".codebox[data-code]").forEach(b => { const c = CODE.T[+b.dataset.code]; CODE.mount(b, { code: c[1], title: c[0] }); });
@@ -105,14 +70,13 @@
         <div class="list">${groups.map(g => `<h4>${g}</h4>${LABS.filter(l => l.group === g).map(l => `<a href="#labs/${l.id}" ${l === lab ? 'aria-current="true"' : ""}><i>${num(LABS.indexOf(l))}</i>${l.title}</a>`).join("")}`).join("")}</div></aside>
       <article class="lab"><header><div class="meta"><b>Lab ${num(idx)} / ${LABS.length}</b><span>${lab.group}</span><span>${lab.from}</span></div><h2>${lab.title}</h2><p>${lab.intro}</p></header>
         <section class="step"><h3>The idea</h3><div class="idea"><p>${L.idea}</p><div class="formula">$$${L.tex}$$</div></div></section>
-        <section class="step"><h3>Play</h3><div class="controls"></div><div class="out"></div></section>
-        <section class="step"><h3>Try this</h3><ol class="missions">${L.tries.map((t, i) => `<li><b>Mission ${i + 1}</b>${t}</li>`).join("")}</ol></section>
+        <section class="step laboratory"><h3>Experiment</h3>${Experiments.labTools(L)}<div class="controls"></div><div class="out"></div></section>
         <section class="step"><h3>Check yourself</h3><div class="quiz"><p class="q">${L.quiz.q}</p><div class="opts">${L.quiz.options.map((o, i) => `<button type="button" data-i="${i}">${o}</button>`).join("")}</div><p class="why" hidden></p></div></section>
         <nav class="pager" aria-label="Previous and next lab">${prev ? `<a class="prev" href="#labs/${prev.id}"><small>Previous lab</small><span>${prev.title}</span></a>` : ""}${next ? `<a class="next" href="#labs/${next.id}"><small>Next lab</small><span>${next.title}</span></a>` : `<a class="next" href="#reports"><small>Finished all ${LABS.length}</small><span>Read the data stories</span></a>`}</nav>
       </article></div>`;
     math(main.querySelector(".idea"));
     main.querySelector(".labpick").addEventListener("change", e => location.hash = "#labs/" + e.target.value);
-    const quiz = main.querySelector(".quiz"); quiz.addEventListener("click", e => { const b = e.target.closest("button"); if (!b || b.disabled) return; const ok = +b.dataset.i === L.quiz.answer;
+    const quiz = main.querySelector(".quiz"); quiz.addEventListener("click", e => { const b = e.target.closest("button[data-i]"); if (!b || b.disabled) return; const ok = +b.dataset.i === L.quiz.answer;
       quiz.querySelectorAll("button").forEach(x => { x.disabled = true; if (+x.dataset.i === L.quiz.answer) x.classList.add("right"); else if (x === b) x.classList.add("wrong"); });
       const w = quiz.querySelector(".why"); w.hidden = false; w.innerHTML = `<b>${ok ? "Correct." : "Not quite."}</b> ${L.quiz.why}`; fixHats(w); });
     const s = lab._state || (lab._state = JSON.parse(JSON.stringify(lab.state))), cbox = main.querySelector(".controls"), out = main.querySelector(".out");
@@ -120,7 +84,9 @@
       if (!document.body.contains(out)) return; const v = lab.view(s, render);
       out.innerHTML = (v.status ? `<div class="status" role="status">${v.status}</div>` : "") + tilesHtml(v.tiles) + `<div class="charts ${v.charts.length === 1 ? "one" : ""}">${v.charts.map((c, i) => `<div class="chartcard ${c.wide ? "wide" : ""}"><h4>${c.title}</h4><p class="sub">${c.sub || ""}</p><div class="plot" data-i="${i}"></div></div>`).join("")}</div>` + (v.notice ? `<div class="notice"><p>${v.notice}</p></div>` : "");
       out.querySelectorAll(".plot").forEach(p => Chart.draw(p, { ...v.charts[+p.dataset.i].spec, title: v.charts[+p.dataset.i].title })); fixHats(out);
-      FX.count(out, !out._done); out._done = 1; FX.enhance(out);
+      if (out.closest(".laboratory")) Experiments.labUpdate(out);
+      else FX.count(out, !out._done);
+      out._done = 1; FX.enhance(out);
     }
     function controls() {
       cbox.innerHTML = ""; lab.controls.forEach((c, i) => { const d = document.createElement("div"); d.className = "ctl" + (c.type === "checks" ? " checks" : ""); const cid = `c-${lab.id}-${i}`;
@@ -132,6 +98,7 @@
         cbox.appendChild(d); });
       const reset = document.createElement("div"); reset.className = "ctl"; reset.style.flex = "0 0 auto"; reset.style.minWidth = "0"; reset.innerHTML = `<button class="btn small" type="button">Reset</button>`; reset.querySelector("button").addEventListener("click", () => { Object.keys(s).forEach(k => delete s[k]); Object.assign(s, JSON.parse(JSON.stringify(lab.state))); controls(); out.classList.remove("noanim"); render(); }); cbox.appendChild(reset); fixHats(cbox); FX.enhance(cbox);
     }
+    Experiments.lab(main.querySelector(".laboratory"), lab, L, s);
     controls(); render(); redraw = render;
   }
 
@@ -269,7 +236,7 @@ node analysis/tests/js_check.js        <span class="cm"># browser vs Python</spa
     const secs = [...main.querySelectorAll(".sopen,.stitle,.sstep,.sanswer,.srepro")], dots = main.querySelector(".sdots");
     dots.innerHTML = secs.map(s => `<a href="#" data-go="${s.id}" title="${s.dataset.title}"><span>${s.dataset.title}</span></a>`).join("");
     countKeys(main.querySelector(".skeys"));
-    main.addEventListener("click", e => { const g = e.target.closest("[data-go]"); if (g) { e.preventDefault(); const t = document.getElementById(g.dataset.go); if (t) window.scrollTo({ top: t.getBoundingClientRect().top + scrollY - 70, behavior: "smooth" }); } if (e.target.closest("[data-present]")) present(true); });
+    main.firstElementChild.addEventListener("click", e => { const g = e.target.closest("[data-go]"); if (g) { e.preventDefault(); const t = document.getElementById(g.dataset.go); if (t) window.scrollTo({ top: t.getBoundingClientRect().top + scrollY - 70, behavior: "smooth" }); } if (e.target.closest("[data-present]")) present(true); });
     if ("IntersectionObserver" in window) { const io = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) dots.querySelectorAll("a").forEach(a => a.classList.toggle("on", a.dataset.go === en.target.id)); }), { rootMargin: "-45% 0px -50% 0px" }); secs.forEach(s => io.observe(s)); }
     if ("IntersectionObserver" in window) { const io2 = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { en.target.classList.add("seen"); io2.unobserve(en.target); } }), { rootMargin: "0px 0px -12% 0px" }); secs.forEach(s => io2.observe(s)); } else secs.forEach(s => s.classList.add("seen"));
     const present = on => { document.documentElement.classList.toggle("present", on); if (on) { const k = e => { if (!document.documentElement.classList.contains("present")) return document.removeEventListener("keydown", k); if (e.key === "Escape") { present(false); return; } if (["ArrowRight", "ArrowDown", "PageDown", " "].includes(e.key) || ["ArrowLeft", "ArrowUp", "PageUp"].includes(e.key)) { e.preventDefault(); const dir = ["ArrowLeft", "ArrowUp", "PageUp"].includes(e.key) ? -1 : 1, cur = secs.findIndex(s => s.getBoundingClientRect().top > -60), idx = Math.max(0, Math.min(secs.length - 1, (cur < 0 ? secs.length - 1 : cur) + (dir > 0 ? (secs[cur] && secs[cur].getBoundingClientRect().top < 80 ? 1 : 0) : -1))); window.scrollTo({ top: secs[idx].getBoundingClientRect().top + scrollY - 64, behavior: "smooth" }); } }; document.addEventListener("keydown", k); } };
@@ -358,7 +325,7 @@ node analysis/tests/js_check.js        <span class="cm"># browser vs Python</spa
       if (!s) { box.innerHTML = ""; el.classList.remove("done"); return; }
       box.innerHTML = `<div class="sol${a.a ? "" : " f"}">${s.pick != null ? `<p><b>${s.pick === a.a ? "Correct verdict." : "Not quite."}</b></p>` : ""}<div class="vd">${a.a ? "TRUE" : "FALSE"}</div><p>${a.why}</p></div>`; math(box); fixHats(box); el.classList.add("done"); };
     main.querySelectorAll(".part").forEach(paint);
-    main.addEventListener("click", e => { const j = e.target.closest(".jump a"); if (j) { e.preventDefault(); const x = document.getElementById(j.dataset.j); if (x) x.scrollIntoView({ behavior: "smooth" }); return; }
+    main.firstElementChild.addEventListener("click", e => { const j = e.target.closest(".jump a"); if (j) { e.preventDefault(); const x = document.getElementById(j.dataset.j); if (x) x.scrollIntoView({ behavior: "smooth" }); return; }
       const b = e.target.closest("button"); if (!b) return;
       if (b.hasAttribute("data-reset")) { stAll.reading = {}; EXST.set(stAll); readingGuide(); return; }
       const el = b.closest(".part"); if (!el) return; const s = st[el.dataset.k] || (st[el.dataset.k] = {});
@@ -403,7 +370,7 @@ node analysis/tests/js_check.js        <span class="cm"># browser vs Python</spa
       box.innerHTML = `<div class="sol${p.t === "tf" && !p.a ? " f" : ""}">${s.pick != null ? `<p><b>${s.pick === p.a ? "Correct verdict." : "Not quite."}</b> ${s.pick === p.a ? "Now check your justification against the steps below." : "Read the rule and the calculation carefully."}</p>` : ""}${solHtml(p, n)}</div>`; math(box); fixHats(box); el.classList.add("done");
       const stepB = el.querySelector("[data-step]"); if (stepB) stepB.disabled = n == null || n >= p.s.length; };
     main.querySelectorAll(".part").forEach(paint);
-    main.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; const el = b.closest(".part");
+    main.firstElementChild.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; const el = b.closest(".part");
       if (b.dataset.f) { main.querySelectorAll("[data-f]").forEach(x => x.classList.toggle("on", x === b)); const f = b.dataset.f; main.querySelectorAll(".part").forEach(pe => { const s = st[pe.dataset.k] || {}, d = s.pick != null || s.shown; pe.hidden = f === "tf" ? pe.dataset.t !== "tf" : f === "w" ? pe.dataset.t !== "w" : f === "todo" ? !!d : false; }); main.querySelectorAll(".exq").forEach(q => q.hidden = ![...q.querySelectorAll(".part")].some(pe => !pe.hidden)); return; }
       if (b.hasAttribute("data-reset")) { stAll[ex.id] = {}; EXST.set(stAll); exams(id); return; }
       if (!el) return; const k = el.dataset.k, p = P[k], s = st[k] || (st[k] = {});
@@ -426,7 +393,7 @@ node analysis/tests/js_check.js        <span class="cm"># browser vs Python</spa
             <details class="chcode"><summary><span>See it in Python</span><small>optional · runs in your browser</small></summary><div class="codebox" data-code="${c.sim}" data-lazy="1"></div></details>
             <div class="chnav"><a class="chip" href="#topics/${c.topic}">Go deeper: Topic ${String(c.topic).padStart(2, "0")}</a>${i < CH.length - 1 ? `<a class="btn solid" href="#" data-ch="${i + 1}">Next: ${CH[i + 1].q} →</a>` : `<a class="btn solid" href="#datasets">You are ready: open a dataset story →</a>`}</div></section>`).join("")}</div></div></div>`;
     const go = i => { const t = document.getElementById("ch" + i); if (t) window.scrollTo({ top: t.getBoundingClientRect().top + scrollY - 84, behavior: "smooth" }); };
-    main.addEventListener("click", e => { const a = e.target.closest("[data-ch]"); if (a) { e.preventDefault(); go(+a.dataset.ch); } });
+    main.querySelector(".wrap").addEventListener("click", e => { const a = e.target.closest("[data-ch]"); if (a) { e.preventDefault(); go(+a.dataset.ch); } });
     main.querySelectorAll(".flowmain .simbox").forEach(b => { if (SIMS.mount(b, +b.dataset.sim)) math(b); });
     main.querySelectorAll(".chcode").forEach(d => d.addEventListener("toggle", () => { const b = d.querySelector(".codebox"); if (d.open && !b.dataset.m) { b.dataset.m = 1; const c = CODE.T[+b.dataset.code]; CODE.mount(b, { code: c[1], title: c[0] }); } }));
     const links = [...main.querySelectorAll(".flowrail a")], prog = main.querySelector(".fr-prog i"), secs = [...main.querySelectorAll(".chap")];
@@ -448,7 +415,7 @@ node analysis/tests/js_check.js        <span class="cm"># browser vs Python</spa
   function about() {
     main.innerHTML = `<div class="wrap"><div class="page-head"><p class="kicker">Who, what, and where the data come from</p><h1>About</h1><p>ASDA Lab is a place to learn statistics by changing things and watching what happens.</p></div>
       <section class="block credits">
-        <div><h3>What this is</h3>
+        <div><h3>Learning progress</h3><p>Topic checks, your last lesson and practice results stay in this browser. Use the same browser and device to continue. Private browsing or clearing site data may remove your progress.</p><h3>What this is</h3>
           <p>I built this while taking 413/613 Applied Statistics &amp; Data Science I at Johns Hopkins University in Fall 2026, taught by Prof. Suryanarayana Maddu in the Department of Applied Mathematics and Statistics and the Data Science and AI Institute.</p>
           <p>The Topics section is the place to start: each of the twenty topics has a guide with the basics in plain words, key terms, a real-life example you can change, the formulas read aloud and a check question. Each lab has four parts: the idea in plain words with its formula, a live experiment you control, three missions to try, and one question to check yourself. The labs run in order from a coin toss to logistic regression, and each one links to the next. The Datasets section works through all ten of the course’s final-project datasets with the same methods: each page states a research question and what the data can and cannot establish, lets you chart any variable, runs two or three live analyses that name the topic concepts they use, and ends with interpretation, limitations and a LaTeX report. Each project page also starts with a challenge to predict a key result before you see it, and two pages have live extras: a pad where you draw a digit for ten logistic neurons to read (P08) and a 3-D bunny you can turn (P10). The <a href="#concepts">Concepts</a> page collects every idea with its formula, a plain-words reading and where it is used.</p>
           <h3>How it works</h3>
@@ -484,10 +451,13 @@ node analysis/tests/js_check.js        <span class="cm"># browser vs Python</spa
   const keepScroll = (v, arg, sub) => (v === "exams" && !!sub) || (!!arg && ((v === "reports") || (v === "concepts") || (v === "topics" && !/^\d+$/.test(arg))));
   function route() {
     if (stopHero) { stopHero(); stopHero = null; } redraw = null;
-    const views = { home, start, code: codeSpace, topics: course, labs, datasets, concepts, exams, reports, about }, [view0, arg, sub] = (location.hash.replace(/^#\/?/, "") || "home").split("/"), view = view0 === "course" ? "topics" : view0, v = views[view] ? view : "home";
+    Experiments.cleanup();
+    document.documentElement.classList.remove("present");
+    const views = { home, start, code: codeSpace, topics: course, labs, datasets, concepts, exams, reports, about }, [view0, arg, sub] = (location.hash.replace(/^#\/?/, "") || "home").split("/"), view = view0 === "course" ? "topics" : view0, v = Object.hasOwn(views,view) ? view : "home";
     document.querySelectorAll("[data-nav]").forEach(a => a.dataset.nav === v ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
     main.classList.remove("pg-in"); void main.offsetWidth; main.classList.add("pg-in");
     FX.accent(); toTop(); views[v](arg, sub); if (window.BACK) main.querySelectorAll("[data-back]").forEach(b => { if (!b.dataset.m) { b.dataset.m = 1; BACK.mount(b, b.dataset.back, { still: !!b.dataset.still, hover: !!b.dataset.hover, t: 6.2, focus: b.dataset.focus ? +b.dataset.focus : undefined }); } }); fixHats(main); FX.page(main); FX.enhance(main); if (!keepScroll(v, arg, sub)) { toTop(); requestAnimationFrame(toTop); }
+    Studio.visit(main, v, arg);
     document.title = ({ home: "ASDA Lab: learn statistics by running it", topics: arg && window.TOPICS && TOPICS[+arg] ? allItems().find(x => x.n === +arg).title : "Topics", labs: (labById[arg] || LABS[0]).title, datasets: (DSETS.find(x => x.id === arg) || { title: "Datasets" }).title, concepts: "Concepts", start: "Statistics from zero", code: "Code space", exams: arg && window.EXAMS && EXAMS.list.find(e => e.id === arg) ? EXAMS.list.find(e => e.id === arg).title : "Exams", reports: "Data stories", about: "About" })[v] + (v === "home" ? "" : " | ASDA Lab");
   }
   let rt; window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => redraw && redraw(), 150); });

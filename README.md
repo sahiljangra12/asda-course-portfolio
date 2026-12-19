@@ -21,12 +21,22 @@ Fifteen interactive statistics labs, the course's ten final-project datasets wor
 - **Concepts.** Every idea used on the dataset pages, with its formula in LaTeX, a plain-words reading, a lab to try it and the datasets that use it.
 - **6 data stories.** NHANES, Prussian horse kicks, Michelson's speed of light, Palmer penguins, diabetes progression and iris.
 
+## Learning and practice
+
+The home page compares 10,000 sample averages with a normal curve. Change the sample size to see the standard error change. Choose **Learn** for topic guides or the beginner pathway, **Experiment** for the 15 labs, **Explore** for datasets and stories, **Code** for the Python editor and **Practice** for exams.
+
+Each topic includes a prediction, a simulation with live results and a related dataset. Use **Save for comparison** before changing a parameter. The snapshot stays available while the experiment is open. Escape closes the full-screen view. Question buttons prepare a draft with the displayed values in the shared Ask widget. The student decides when to submit it.
+
+Progress and appearance settings stay in local storage on the current browser. Correct answers count toward the 20 topic checks. A daily set of three questions is available in the returning student's progress panel. Lesson times are estimates.
+
 ## How it works
 
 Plain HTML, CSS and JavaScript with no build step and no charting library.
 
 | File | Purpose |
 |---|---|
+| `docs/assets/js/studio.js` | Navigation, sample means, illustrated topic index and local progress |
+| `docs/assets/js/experiments.js` | Predictions, interpretations, comparison tools and contextual questions |
 | `docs/assets/js/stats.js` | Distributions, seeded random numbers, least squares, ridge, t quantiles |
 | `docs/assets/js/charts.js` | SVG chart helper with hover tooltips |
 | `docs/assets/js/labs.js` | The fifteen labs |

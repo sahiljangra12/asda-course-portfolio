@@ -59,7 +59,7 @@
 
   /* ---------- sticky "on this page" bar with the current section highlighted ---------- */
   let spy = null;
-  function sticky(root) { if (spy) { spy.disconnect(); spy = null; } const bar = root.querySelector(".jump"); if (!bar) return; bar.classList.add("sticky"); const ph = bar.closest(".page-head"); if (ph) ph.after(bar);
+  function sticky(root) { if (root.id !== "main") return; if (spy) { spy.disconnect(); spy = null; } const bar = root.querySelector(".jump"); if (!bar) return; bar.classList.add("sticky"); const ph = bar.closest(".page-head"); if (ph) ph.after(bar);
     const links = [...bar.querySelectorAll("a[data-j]")], targets = links.map(a => document.getElementById(a.dataset.j)).filter(Boolean); if (!targets.length || !("IntersectionObserver" in window)) return;
     const vis = new Map(); spy = new IntersectionObserver(es => { es.forEach(e => vis.set(e.target.id, e.isIntersecting)); let cur = null; for (const t of targets) { if (t.getBoundingClientRect().top < innerHeight * 0.35) cur = t.id; } links.forEach(a => a.classList.toggle("cur", a.dataset.j === cur)); bar.classList.toggle("stuck", window.scrollY > 200); }, { rootMargin: "0px 0px -60% 0px", threshold: [0, 1] });
     targets.forEach(t => spy.observe(t)); window.addEventListener("scroll", () => { if (!document.body.contains(bar)) return; let cur = null; for (const t of targets) if (t.getBoundingClientRect().top < innerHeight * 0.35) cur = t.id; links.forEach(a => a.classList.toggle("cur", a.dataset.j === cur)); bar.classList.toggle("stuck", bar.getBoundingClientRect().top <= 64); }, { passive: true }); }
