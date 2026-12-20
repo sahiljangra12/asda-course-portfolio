@@ -7,7 +7,8 @@ window.Studio = (() => {
   const series = (n, f) => Array.from({length:n}, (_,i)=>f(i)).join('');
   const num = n => String(n).padStart(2,'0');
   const arrow = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg>';
-  const save = (k, data) => {try { localStorage.setItem(k, data); } catch {}};
+  let writable=true;
+  const save = (k, data) => {try { localStorage.setItem(k, data); } catch {writable=false;}};
   function load() {
     let p;
     try {p = JSON.parse(localStorage.getItem(key));} catch {}
@@ -108,25 +109,21 @@ window.Studio = (() => {
     <span class="lesson-body"><small>${status(n)} · ~${times[n-1]} min</small>
     <strong>${full?items[n-1].title:names[n-1]}</strong><span>${SIMS.SIM[n].title}.</span></span>
     <span class="lesson-go">Open topic ${arrow}</span></a>`;
-  function daily(){
-    const d=new Date();
-    const day=Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000;
-    return [1+day%6,7+day%7,14+day%7];
-  }
   function journey(){
     const done = items.filter(t=>progress.checks[t.n]===true).length;
-    const last = items.find(t=>t.n===progress.last), retry=items.find(t=>progress.checks[t.n]===false);
+    const last = items.find(t=>t.n===progress.last);
     const next = last && progress.checks[last.n]!==true?last:items.find(t=>t.n>(last?.n||0)&&progress.checks[t.n]!==true)||items.find(t=>progress.checks[t.n]!==true);
     const lab=LABS.find(l=>l.id===progress.lab);
     const chapter=START.find((c,i)=>i===progress.chapter);
-    if(!last && !lab && !chapter) return '';
-    const resume = progress.view==='labs' && lab?['#labs/'+lab.id,lab.title]:
+    if(!last && !lab && !chapter && !Object.keys(progress.rounds).length) return '';
+    const missed=Practice.misses().length;
+    const resume = !last&&!lab&&!chapter?['#exams','Practice']:progress.view==='labs' && lab?['#labs/'+lab.id,lab.title]:
       progress.view==='start' && chapter?['#start/ch'+progress.chapter,chapter.q]:next?['#topics/'+next.n,names[next.n-1]]:['#exams/mock','Mock final'];
     const suggestion = LABS.find(l=>(next||last||items[0]).labs.includes(l.id)) || LABS[0];
     return `<section class="journey"><div><small>Welcome back</small><a href="${resume[0]}">Continue · ${resume[1]} ${arrow}</a></div>
       <div><small>${done} of 20 topic checks passed</small><progress max="20" value="${done}">${done}/20</progress></div>
-      <div><small>${retry?'Review this topic':'Suggested lab'}</small><a href="${retry?'#topics/'+retry.n:'#labs/'+suggestion.id}">${retry?names[retry.n-1]:suggestion.title} ${arrow}</a></div>
-      <div><small>Daily practice</small><a href="#topics/${daily()[0]}/check">3 questions ${arrow}</a></div></section>`;
+      <div><small>${missed?'Mistakes':'Suggested lab'}</small><a href="${missed?'#practice/review':'#labs/'+suggestion.id}">${missed?'Review '+missed+' missed':suggestion.title} ${arrow}</a></div>
+      <div><small>3 questions</small><a href="#practice/daily">${Practice.dailyLabel()} ${arrow}</a></div></section>`;
   }
   const symbols=[
     '<path d="M12 5C8 2 5 3 2 4v15c3-1 6-2 10 1 4-3 7-2 10-1V4c-3-1-6-2-10 1v15"/>',
@@ -280,44 +277,38 @@ window.Studio = (() => {
       record({last:n,view});
       actions.querySelector('select').onchange=e=>location.hash='#topics/'+e.target.value;
       actions.querySelectorAll('[data-to]').forEach(b=>b.onclick=()=>jump(b.dataset.to));
+      Notebook.bind(root);
+      const section=location.hash.split('/')[2];
+      if(['watch','maths','check','basics','terms','example','code','mistakes'].includes(section))
+        requestAnimationFrame(()=>jump(section));
+    }
+    const lab=view==='labs'&&root.querySelector('.labpick').value;
+    if(lab)record({view,lab});
+    if(actions||lab){
+      const n=+arg, id=lab?'l'+lab:'t'+n;
+      const name=lab?LABS.find(l=>l.id===lab).title:names[n-1];
       const quiz=root.querySelector('.quiz');
-      const series=daily();
-      const round=location.hash.endsWith('/check')?series.indexOf(n):-1;
-      if(round>=0){
-        const note=document.createElement('span');
-        note.className='daily';
-        note.textContent='Daily practice · '+(round+1)+' of 3';
-        quiz.prepend(note);
-      }
-      if(location.hash.endsWith('/check'))requestAnimationFrame(()=>jump('check'));
+      quiz.querySelector('.why').setAttribute('role','status');
       quiz.addEventListener('click',e=>{
         const b=e.target.closest('button[data-i]');
         if(!b||quiz.dataset.scored)return;
         const ok=b.classList.contains('right');
-        progress.checks[n]=ok;record({});
-        actions.querySelector('small').textContent=status(n)+' · ~'+times[n-1]+' min';
+        Practice.grade(id,ok);
+        if(actions)actions.querySelector('small').textContent=status(n)+' · ~'+times[n-1]+' min';
         quiz.dataset.scored='1';
         const again=document.createElement('button');
         again.className='retry';
         again.textContent=ok?'Review the experiment':'Try again';
         again.onclick=()=>{
-          if(ok) return jump('watch');
+          if(ok) return lab?root.querySelector('.laboratory').scrollIntoView({block:'start'}):jump('watch');
           quiz.querySelectorAll('.opts button').forEach(x=>{x.disabled=false;x.classList.remove('right','wrong');});
           quiz.querySelector('.why').hidden=true;
           delete quiz.dataset.scored;quiz.querySelector('.ask-context')?.remove();quiz.querySelector('.draft')?.remove();again.remove();quiz.querySelector('.opts button').focus();
         };
-        if(round>=0&&!quiz.querySelector('.next-round')){
-          const next=document.createElement('a');
-          next.href=round<2?'#topics/'+series[round+1]+'/check':'#home';
-          next.className='next-round primary';
-          next.textContent=round<2?'Next question →':'Finish practice';
-          quiz.append(next);
-        }
         quiz.append(again);
-        if(!ok)Experiments.askLink(quiz,'Explain my mistake',()=>`In ${names[n-1]}, ${quiz.querySelector('.q').innerText} I picked “${b.innerText}”. What did I miss?`);
+        if(!ok)Experiments.askLink(quiz,'Explain my mistake',()=>`In ${name}, ${quiz.querySelector('.q').innerText} I picked “${b.innerText}”. What did I miss?`);
       });
     }
-    if(view==='labs')record({view,lab:root.querySelector('.labpick').value});
     if(view==='start'){
       const chapters=[...root.querySelectorAll('.chap')];
       const saved=progress.chapter;
@@ -327,7 +318,7 @@ window.Studio = (() => {
       }
       const remember=i=>{if(progress.chapter!==i||progress.view!=='start')record({view,chapter:i});};
       if(!Number.isInteger(saved))remember(0);
-      if(arg==='ch'+saved && chapters[saved])requestAnimationFrame(()=>jump('ch'+saved));
+      if(/^ch\d+$/.test(arg)&&chapters[+arg.slice(2)])requestAnimationFrame(()=>jump(arg));
       let active=false;
       root.querySelector('.flow').addEventListener('click',e=>{
         const section=e.target.closest('.chap'); if(section)remember(chapters.indexOf(section));
@@ -340,5 +331,5 @@ window.Studio = (() => {
       window.addEventListener('hashchange',()=>io.disconnect(),{once:true});
     }
   }
-  return {visit,home,plot,catalogue,topicActions,application};
+  return {visit,home,plot,catalogue,topicActions,application,progress,record,persistent:()=>writable,names,arrow,num,drawing};
 })();

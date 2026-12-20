@@ -23,11 +23,13 @@ Fifteen interactive statistics labs, the course's ten final-project datasets wor
 
 ## Learning and practice
 
-The home page compares 10,000 sample averages with a normal curve. Change the sample size to see the standard error change. Choose **Learn** for topic guides or the beginner pathway, **Experiment** for the 15 labs, **Explore** for datasets and stories, **Code** for the Python editor and **Practice** for exams.
+The home page lets you compare 10,000 sample averages with a normal curve, adjust the regression line for 342 Palmer penguins and explore Bayes’ rule using a simulated inbox. Choose **Learn** for topic guides or the beginner pathway, **Experiment** for the 15 labs, **Explore** for datasets and stories, **Code** for the Python editor and **Practice** for self-tests and exam preparation.
 
 Each topic includes a prediction, a simulation with live results and a related dataset. Use **Save for comparison** before changing a parameter. The snapshot stays available while the experiment is open. Escape closes the full-screen view. Question buttons prepare a draft with the displayed values in the shared Ask widget. The student decides when to submit it.
 
-Progress and appearance settings stay in local storage on the current browser. Correct answers count toward the 20 topic checks. A daily set of three questions is available in the returning student's progress panel. Lesson times are estimates.
+The [practice page](https://sahiljangra12.github.io/asda-course-portfolio/#exams) groups 20 lesson checks with 40 additional applications in `questions.js`. The topic grid shows the last result for each question. The 15 lab checks have a separate count. Each set keeps the original answers for its own score, while the review queue reflects the latest attempts across sets and lessons. The three daily questions rotate with the local date. Mixed practice prioritises missed and unseen questions from five distinct topics. Practice papers have their own score and storage.
+
+The [formula notebook](https://sahiljangra12.github.io/asda-course-portfolio/#notebook) uses the 53 expressions in the lessons. Search the index, save formulas, write individual topic notes and export them together as Markdown. Free text stays in form fields and is never interpreted as HTML. Progress, notebook entries and display settings use browser local storage. Clearing site data removes them. Lesson times are estimates.
 
 ## How it works
 

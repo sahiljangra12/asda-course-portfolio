@@ -14,13 +14,13 @@
   function home() {
     const R = window.REPORTS(), C2 = window.CONCEPTS || {};
     main.innerHTML = Studio.home() + `
-      <section class="hsec"><div class="hsec-head"><p class="kicker">Real data</p><h2>Explore the dataset stories</h2><p>Each dataset is told as a step-by-step story with a short narrated film, live analyses and a typeset report.</p></div>
-        <div class="sgrid">${DSETS.filter(x => window.BACK && BACK.B[x.id]).map(x => `<a class="pcard" href="#datasets/${x.id}"><span class="pc-bg" data-back="${x.id}" data-still="1" data-hover="1" data-focus=".72"></span><span class="pc-shade"></span><span class="pc-c"><span class="code">${x.code}${FILMS[x.id] ? ` · film ${FILMS[x.id]}` : ""}</span><b>${window.STORIES && STORIES[x.id] ? STORIES[x.id].title : x.title}</b><span class="pc-go">Open the story →</span></span></a>`).join("")}</div>
-        <div class="btnrow" style="margin-top:22px"><a class="btn" href="#datasets">All datasets, plus the Office data</a></div></section>
-      <section class="hsec examstrip"><div class="hsec-head"><p class="kicker">Final exam preparation</p><h2>Practice with worked solutions</h2></div><div class="exgrid">${(window.EXAMS ? EXAMS.list : []).map(e => `<a class="excard ${e.kind}" href="#exams/${e.id}"><span class="k">${e.topics}</span><h3>${e.title}</h3><p>${e.sub}</p><span class="meta">${e.questions.length} questions · ${e.questions.reduce((a, q) => a + q.parts.length, 0)} parts</span></a>`).join("")}</div></section>
+      <section class="hsec featured"><div class="shelf"><div><div class="eyebrow">Real data</div><h2>Research stories</h2></div><a href="#datasets">All ${DSETS.length} stories ${Studio.arrow}</a></div>
+        <div class="sgrid">${['p09','p04','p08'].map(id=>DSETS.find(d=>d.id===id)).map(x => `<a class="pcard" href="#datasets/${x.id}"><span class="pc-bg" data-back="${x.id}" data-still="1" data-hover="1" data-focus=".72"></span><span class="pc-c"><span class="code">${x.code} · Film ${FILMS[x.id]}</span><b>${STORIES[x.id].title}</b><span class="lesson-go">Open story ${Studio.arrow}</span></span></a>`).join("")}</div></section>
+      <section class="hsec home-practice"><div><div class="eyebrow">Practice</div><h2>Test yourself</h2><p>Try three questions today, work through a mock final or build your own formula sheet.</p></div>
+      <div><a href="#practice/daily">${Practice.dailyLabel()} ${Studio.arrow}</a><a href="#exams">Practice sheets &amp; mock final ${Studio.arrow}</a><a href="#notebook">Formula notebook ${Studio.arrow}</a></div></section>
       <section class="hsec"><div class="hsec-head"><p class="kicker">More to explore</p><h2>Labs, concepts and data stories</h2></div>
         <div class="doors"><a href="#labs"><b>${LABS.length} labs</b><span>Longer experiments on real data: earthquakes, S&amp;P 500 returns, penguins, clinical data.</span><i>Open the labs →</i></a><a href="#concepts"><b>${Object.keys(C2).length} concepts</b><span>Every key idea with its formula in LaTeX and in plain words.</span><i>Browse concepts →</i></a><a href="#reports"><b>${R.length} data stories</b><span>Short investigations, from Michelson's speed of light to the iris data.</span><i>Read the stories →</i></a></div></section>`;
-    stopHero = Studio.plot(main);
+    stopHero = Bench.mount(main);
   }
 
   /* ---------- Topics ---------- */
@@ -34,19 +34,20 @@
     const items = allItems(), it = items.find(x => x.n === n), t = TOP()[n], m = it.m, i = items.indexOf(it), prev = items[i - 1], next = items[i + 1], ex = t.example;
     FX.accent(MACC[m.id][1], MACC[m.id][0]);
     const sec = (id, k, title) => `<h2 class="dsh" id="${id}"><span>${k}</span>${title}</h2>`;
-    main.innerHTML = `<div class="wrap tp"><div class="page-head"><p class="kicker">Topic ${String(n).padStart(2, "0")} · Module ${num(it.mi)} · ${m.title}</p><h1>${it.title}</h1><p class="tlede">${t.lede}</p>
-        ${Studio.topicActions(n)}
-        <nav class="jump" aria-label="On this page"><a href="#" data-j="basics">Basics</a><a href="#" data-j="watch">Simulation</a><a href="#" data-j="terms">Key terms</a><a href="#" data-j="example">Example</a><a href="#" data-j="maths">The maths</a><a href="#" data-j="code">Code</a><a href="#" data-j="mistakes">Mistakes</a><a href="#" data-j="check">Check yourself</a></nav></div>
+    main.innerHTML = `<div class="wrap tp"><div class="page-head topic-head"><div><p class="kicker">Topic ${String(n).padStart(2, "0")} · Module ${num(it.mi)} · ${m.title}</p><h1>${it.title}</h1><p class="tlede">${t.lede}</p>
+        ${Studio.topicActions(n)}</div>
+        <div class="topic-sketch">${Studio.drawing(n)}<a href="#practice/t${n}">Practice this topic ${Studio.arrow}</a></div>
+        <nav class="jump" aria-label="On this page"><a href="#" data-j="basics">Basics</a><a href="#" data-j="watch">Simulation</a><a href="#" data-j="terms">Key terms</a><a href="#" data-j="example">Example</a><a href="#" data-j="maths">Formulas &amp; notes</a><a href="#" data-j="code">Code</a><a href="#" data-j="mistakes">Mistakes</a><a href="#" data-j="check">Check yourself</a></nav></div>
       ${sec("basics", "01", "The basics")}<ol class="basics">${t.basics.map(b => `<li>${b}</li>`).join("")}</ol>
       ${sec("watch", "02", "Run the experiment")}${Experiments.predict(n)}<div class="simtabs" role="tablist"><button type="button" class="on" data-v="sim">Simulate it</button><button type="button" data-v="anim">Explain it step by step</button></div><div class="simbox"></div><div class="anim" hidden></div>
       ${sec("terms", "03", "Key terms")}<dl class="terms">${t.terms.map(x => `<div><dt>${x[0]}</dt><dd>${x[1]}</dd></div>`).join("")}</dl>
       ${sec("example", "04", "Real-life example")}<section class="analysis"><div class="story"><h3>${ex.title}</h3><p>${ex.story}</p></div><div class="abox"></div></section>${t.example2 ? `<section class="analysis" style="margin-top:28px"><div class="story"><h3>${t.example2.title}</h3><p>${t.example2.story}</p></div><div class="abox abox2"></div></section>` : ""}
-      ${sec("maths", "05", "The maths, in plain words")}<div class="fgrid">${t.formulas.map(x => `<div class="fcard"><div class="formula">$$${x[0]}$$</div><p><b>In words.</b> ${x[1]}</p></div>`).join("")}</div>
+      ${sec("maths", "05", "Formulas & notes")}${Notebook.lesson(n)}
       ${Studio.application(n)}
       ${window.CODE && CODE.T[n] ? `${sec("code", "", "Try it in code")}<p class="codelede">The same idea in a few lines of Python. It runs here in your browser: press Run, then change a number and run again.</p><div class="codebox" data-code="${n}"></div>` : ""}
       ${sec("mistakes", "06", "Common mistakes")}<ul class="mistakes">${t.mistakes.map(x => `<li>${x}</li>`).join("")}</ul>
       ${sec("check", "07", "Check yourself")}<div class="quiz"><p class="q">${t.quiz.q}</p><div class="opts">${t.quiz.options.map((o, k) => `<button type="button" data-i="${k}">${o}</button>`).join("")}</div><p class="why" hidden></p></div>
-      ${sec("more", "", "Keep practising")}<div class="more">${it.labs.map(id => labById[id] ? `<a class="chip" href="#labs/${id}">Lab: ${labById[id].title}</a>` : "").join("")}<a class="chip" href="#concepts">All concepts</a><a class="chip" href="#datasets">Apply it to a dataset</a>${(window.EXAMS ? EXAMS.list.flatMap(e => e.questions.filter(q => q.topic === n).map(q => `<a class="chip" href="#exams/${e.id}/q${q.n}">Exam practice: ${e.title}, Q${q.n}</a>`)) : []).join("")}</div>
+      ${sec("more", "", "Keep practising")}<div class="more"><a class="chip" href="#practice/t${n}">Practice this topic · 3 questions</a>${it.labs.map(id => labById[id] ? `<a class="chip" href="#labs/${id}">Lab: ${labById[id].title}</a>` : "").join("")}<a class="chip" href="#concepts">All concepts</a><a class="chip" href="#datasets">Apply it to a dataset</a>${(window.EXAMS ? EXAMS.list.flatMap(e => e.questions.filter(q => q.topic === n).map(q => `<a class="chip" href="#exams/${e.id}/q${q.n}">Exam practice: ${e.title}, Q${q.n}</a>`)) : []).join("")}</div>
       <nav class="pager" aria-label="Previous and next topic">${prev ? `<a class="prev" href="#topics/${prev.n}"><small>Previous topic</small><span>${prev.title}</span></a>` : `<a class="prev" href="#topics"><small>All topics</small><span>Overview</span></a>`}${next ? `<a class="next" href="#topics/${next.n}"><small>Next topic</small><span>${next.title}</span></a>` : `<a class="next" href="#labs"><small>Finished all 20</small><span>Try the labs</span></a>`}</nav></div>`;
     math(main); fixHats(main);
     Experiments.bindPrediction(main, n);
@@ -69,7 +70,7 @@
         <select class="labpick" aria-label="Choose a lab">${LABS.map((l, i) => `<option value="${l.id}" ${l === lab ? "selected" : ""}>${num(i)}  ${l.title}</option>`).join("")}</select>
         <div class="list">${groups.map(g => `<h4>${g}</h4>${LABS.filter(l => l.group === g).map(l => `<a href="#labs/${l.id}" ${l === lab ? 'aria-current="true"' : ""}><i>${num(LABS.indexOf(l))}</i>${l.title}</a>`).join("")}`).join("")}</div></aside>
       <article class="lab"><header><div class="meta"><b>Lab ${num(idx)} / ${LABS.length}</b><span>${lab.group}</span><span>${lab.from}</span></div><h2>${lab.title}</h2><p>${lab.intro}</p></header>
-        <section class="step"><h3>The idea</h3><div class="idea"><p>${L.idea}</p><div class="formula">$$${L.tex}$$</div></div></section>
+        <section class="step"><h3>The idea</h3><div class="idea"><p>${L.idea}</p>${Notebook.equation(L.tex)}</div></section>
         <section class="step laboratory"><h3>Experiment</h3>${Experiments.labTools(L)}<div class="controls"></div><div class="out"></div></section>
         <section class="step"><h3>Check yourself</h3><div class="quiz"><p class="q">${L.quiz.q}</p><div class="opts">${L.quiz.options.map((o, i) => `<button type="button" data-i="${i}">${o}</button>`).join("")}</div><p class="why" hidden></p></div></section>
         <nav class="pager" aria-label="Previous and next lab">${prev ? `<a class="prev" href="#labs/${prev.id}"><small>Previous lab</small><span>${prev.title}</span></a>` : ""}${next ? `<a class="next" href="#labs/${next.id}"><small>Next lab</small><span>${next.title}</span></a>` : `<a class="next" href="#reports"><small>Finished all ${LABS.length}</small><span>Read the data stories</span></a>`}</nav>
@@ -145,7 +146,7 @@
     const ds = DSETS.find(x => x.id === id);
     if (!ds) {
       const tags = Object.fromEntries(DSETS.map(x => [x.id, [...new Set(conceptIds().filter(c => usedIn(c).includes(x)).map(c => grp(CONC[c])))]])), G = ["Probability", "Inference", "Estimation", "Regression", "Model selection", "Classification"];
-      main.innerHTML = `<div class="wrap"><div class="page-head"><p class="kicker">From the course page, worked with Topics 1–20</p><h1>Datasets</h1><p>The instructor offered ten datasets for the final project. Each page asks a focused research question, challenges you to predict the answer, explains the data and every cleaning choice, lets you play with the raw rows, works two or three analyses with the concepts explained and justified, and ends with interpretation, limitations and a typeset PDF report. The last entry is the Office data from the Topic 16 notebook.</p>
+      main.innerHTML = `<div class="wrap"><div class="page-head"><p class="kicker">11 research stories</p><h1>Datasets</h1><p>Choose a question, explore the data and check the evidence. Each of the ten course projects includes a film and a PDF report. The Office is an extra case study from Topic 16.</p>
           <div class="filters"><input class="fsearch" type="search" placeholder="Search datasets" aria-label="Search datasets"><button class="chip on" type="button" data-g="">All</button>${G.map(g => `<button class="chip" type="button" data-g="${g}">${g}</button>`).join("")}</div></div>
         <section class="block dsgrid">${DSETS.map(x => `<a class="dscard" href="#datasets/${x.id}" style="${acc(ACC[x.id])}" data-t="${tags[x.id].join("|")}" data-s="${(x.title + " " + x.q + " " + x.code).toLowerCase().replace(/"/g, "")}">${window.BACK && BACK.B[x.id] ? `<span class="thumb ph" data-back="${x.id}" data-still="1" data-hover="1"></span>` : ""}<span class="big" aria-hidden="true">${x.code.slice(1)}</span><span class="code">${x.code}${x.extra ? " · topic example" : ""}</span><h3>${x.title}</h3><p>${x.q}</p><span class="m">${tags[x.id].join(" · ")}</span><span class="go">Explore</span></a>`).join("")}</section><p class="empty" hidden>No dataset matches.</p></div>`;
       const q = main.querySelector(".fsearch"); let g = ""; const apply = () => { const t = q.value.trim().toLowerCase(); let k = 0; main.querySelectorAll(".dscard").forEach(c => { const on = (!g || c.dataset.t.split("|").includes(g)) && (!t || c.dataset.s.includes(t)); c.classList.toggle("hide", !on); if (on) k++; }); main.querySelector(".empty").hidden = k > 0; };
@@ -311,7 +312,7 @@ node analysis/tests/js_check.js        <span class="cm"># browser vs Python</spa
     const score = () => { const ks = Object.keys(st), tried = ks.filter(k => st[k].pick != null), right = tried.filter(k => st[k].pick === A[k].a); return `<div><b>${ks.length}/${total}</b><span>Statements done</span></div><div><b>${right.length}/${tried.length}</b><span>Verdicts right</span></div>`; };
     const A = {}; K.plots.forEach(it => it.asks.forEach((a, i) => A["p" + it.id + i] = a)); K.tables.forEach(it => it.asks.forEach((a, i) => A["t" + it.id + i] = a));
     Object.keys(st).forEach(k => { if (!A[k]) delete st[k]; });
-    main.innerHTML = `<div class="wrap"><div class="page-head"><p class="kicker">Final exam preparation · Topics 1–20</p><h1>Reading plots and tables</h1><p class="tlede">${K.plots.length} kinds of plot and ${K.tables.length} kinds of table that an exam question can be built on. Each one shows how to read it, the reasoning to write down, and statements to judge before you reveal the answer.</p>
+    main.innerHTML = `<div class="wrap"><div class="page-head"><p class="kicker">Practice</p><h1>Reading plots and tables</h1><p class="tlede">${K.plots.length} kinds of plot and ${K.tables.length} kinds of table that an exam question can be built on. Each one shows how to read it, the reasoning to write down, and statements to judge before you reveal the answer.</p>
         <div class="exhead"><div class="exscore">${score()}</div><div class="filters" style="margin:18px 0 0"><button class="chip" type="button" data-reset>Reset my answers</button></div></div>
         <nav class="jump" aria-label="On this page"><a href="#" data-j="rk-steps">Five steps</a><a href="#" data-j="rk-plots">Plots</a><a href="#" data-j="rk-tables">Tables</a></nav></div>
       <section class="block" id="rk-steps" style="padding-bottom:36px"><p class="kicker">The same routine every time</p><h2>Five steps for any plot or table</h2><ol class="recipe" style="margin-top:20px">${K.steps.map(x => `<li><b>${x[0]}</b>${x[1]}</li>`).join("")}</ol><p class="honest" style="margin-top:16px">A conclusion with no numbers read from the plot, or no column computed from the table, earns little. Do the reading first and the verdict last.</p></section>
@@ -327,7 +328,7 @@ node analysis/tests/js_check.js        <span class="cm"># browser vs Python</spa
     main.querySelectorAll(".part").forEach(paint);
     main.firstElementChild.addEventListener("click", e => { const j = e.target.closest(".jump a"); if (j) { e.preventDefault(); const x = document.getElementById(j.dataset.j); if (x) x.scrollIntoView({ behavior: "smooth" }); return; }
       const b = e.target.closest("button"); if (!b) return;
-      if (b.hasAttribute("data-reset")) { stAll.reading = {}; EXST.set(stAll); readingGuide(); return; }
+      if (b.hasAttribute("data-reset")) { stAll.reading = {}; EXST.set(stAll); route(); return; }
       const el = b.closest(".part"); if (!el) return; const s = st[el.dataset.k] || (st[el.dataset.k] = {});
       if (b.dataset.pick != null) s.pick = b.dataset.pick === "1"; else s.shown = true;
       EXST.set(stAll); paint(el); const sc = main.querySelector(".exscore"); if (sc) sc.innerHTML = score(); });
@@ -338,18 +339,19 @@ node analysis/tests/js_check.js        <span class="cm"># browser vs Python</spa
     if (id === "reading" && window.EXAMKIT) return readingGuide(sub);
     const EX = (window.EXAMS || { list: [], traps: [] }), list = EX.list, ex = list.find(e => e.id === id);
     if (!ex) {
-      main.innerHTML = `<div class="wrap"><div class="page-head"><p class="kicker">Final exam preparation · Topics 1–20</p><h1>Exams</h1><p>The final is cumulative over Topics 1–20 and open book. The Fall 2026 paper was mostly written response, with only a few True/False parts, and exam questions are often built on a plot or a table. So this section has three things: practice sheets with worked solutions, a written-heavy mock final, and a guide to reading plots and tables. Commit to an answer first, then compare your reasoning. Your progress is saved in this browser.</p></div>
+      main.innerHTML = `<div class="wrap practice-page">${Practice.overview()}
+        <section class="block"><p class="kicker">Practice sets</p><h2>Practice sheets &amp; mock final</h2>
+          <div class="exgrid" style="margin-top:20px">${list.map(e => { const pr = exProg(e); return `<a class="excard ${e.kind}" href="#exams/${e.id}"><span class="k">${EXKIND[e.kind] || ""} · ${e.topics}</span><h3>${e.title}</h3><p><b>${e.sub}.</b> ${e.blurb}</p><div class="meta"><span>${e.questions.length} questions</span><span>${pr.total} parts</span><span>${pr.tfTotal} True/False</span></div><div class="exbar" title="${pr.done} of ${pr.total} parts done"><i style="width:${(100 * pr.done / pr.total).toFixed(0)}%"></i></div><span class="meta">${pr.done ? `${pr.done} of ${pr.total} done · ${pr.right} of ${pr.tried} True/False right` : "Not started"}</span></a>`; }).join("")}</div></section>
+        <section class="block"><p class="kicker">Questions built on a figure</p><h2>Read any plot or table</h2>
+          <div class="exgrid" style="margin-top:20px">${window.EXAMKIT ? `<a class="excard kit" href="#exams/reading"><span class="k">Guide · Topics 1–20</span><h3>Reading plots and tables</h3><p><b>How to read it, what to write.</b> Residual plots, coefficient paths, cross-validation curves, posterior plots, confusion matrices, AIC and BIC tables, network evaluation tables and more.</p><div class="meta"><span>${EXAMKIT.plots.length} plots</span><span>${EXAMKIT.tables.length} tables</span><span>${EXAMKIT.plots.concat(EXAMKIT.tables).reduce((a, it) => a + it.asks.length, 0)} statements to judge</span></div></a>` : ""}
+          <a class="excard kit" href="sheets/asda-formulas-and-tables.pdf" target="_blank" rel="noopener"><span class="k">Printable · 6 pages</span><h3>Formulas and tables</h3><p><b>One sheet for an open-book exam.</b> Every formula from Topics 1–20, then the standard normal, t and chi-square tables, common values of the sigmoid and logarithm, and Poisson probabilities.</p><div class="meta"><span>PDF</span><span>LaTeX-typeset</span></div></a></div></section>
         <section class="block"><p class="kicker">How to write a full-credit answer</p><h2>Verdict, rule, apply, connect</h2>
           <ol class="recipe" style="margin-top:20px"><li><b>Verdict</b>TRUE or FALSE, in one word, first.</li><li><b>Rule</b>The exact formula, definition or assumption from the topic.</li><li><b>Apply</b>Plug in the question's numbers or read the plot. If you can calculate something, calculate it.</li><li><b>Connect</b>One sentence tying the result to the exact claim, ending "Hence TRUE/FALSE".</li></ol>
           <p class="honest" style="margin-top:16px">A correct True/False with no justification earns nothing. Strong words in a statement (must, always, exactly, guaranteed, regardless) usually decide the verdict.</p>
           <h2 style="margin-top:44px">Written parts: formula, numbers, meaning</h2>
           <ol class="recipe" style="margin-top:20px"><li><b>Formula</b>Write the rule or formula first. It earns credit even if the arithmetic slips.</li><li><b>Compute</b>Substitute the question's numbers and show each step.</li><li><b>Estimates</b>For an estimate, say which unknown quantity it estimates.</li><li><b>Meaning</b>One sentence in the context of the question, with the standard error where one applies.</li></ol></section>
-        <section class="block"><p class="kicker">Practice sets</p><h2>Work through a sheet</h2>
-          <div class="exgrid" style="margin-top:20px">${list.map(e => { const pr = exProg(e); return `<a class="excard ${e.kind}" href="#exams/${e.id}"><span class="k">${EXKIND[e.kind] || ""} · ${e.topics}</span><h3>${e.title}</h3><p><b>${e.sub}.</b> ${e.blurb}</p><div class="meta"><span>${e.questions.length} questions</span><span>${pr.total} parts</span><span>${pr.tfTotal} True/False</span></div><div class="exbar" title="${pr.done} of ${pr.total} parts done"><i style="width:${(100 * pr.done / pr.total).toFixed(0)}%"></i></div><span class="meta">${pr.done ? `${pr.done} of ${pr.total} done · ${pr.right} of ${pr.tried} True/False right` : "Not started"}</span></a>`; }).join("")}</div></section>
-        <section class="block"><p class="kicker">Questions built on a figure</p><h2>Read any plot or table</h2>
-          <div class="exgrid" style="margin-top:20px">${window.EXAMKIT ? `<a class="excard kit" href="#exams/reading"><span class="k">Guide · Topics 1–20</span><h3>Reading plots and tables</h3><p><b>How to read it, what to write.</b> Residual plots, coefficient paths, cross-validation curves, posterior plots, confusion matrices, AIC and BIC tables, network evaluation tables and more.</p><div class="meta"><span>${EXAMKIT.plots.length} plots</span><span>${EXAMKIT.tables.length} tables</span><span>${EXAMKIT.plots.concat(EXAMKIT.tables).reduce((a, it) => a + it.asks.length, 0)} statements to judge</span></div></a>` : ""}
-          <a class="excard kit" href="sheets/asda-formulas-and-tables.pdf" target="_blank" rel="noopener"><span class="k">Printable · 6 pages</span><h3>Formulas and tables</h3><p><b>One sheet for an open-book exam.</b> Every formula from Topics 1–20, then the standard normal, t and chi-square tables, common values of the sigmoid and logarithm, and Poisson probabilities.</p><div class="meta"><span>PDF</span><span>LaTeX-typeset</span></div></a></div></section>
         <section class="block"><p class="kicker">Learn from the patterns</p><h2>Recurring traps</h2><ul class="traps" style="margin-top:20px">${EX.traps.map(t => `<li>${t}</li>`).join("")}</ul></section></div>`;
+      main.querySelector('.quick-links select').onchange=e=>{if(e.target.value)location.hash='#practice/'+e.target.value;};
       math(main); return;
     }
     const i = list.indexOf(ex), prev = list[i - 1], next = list[i + 1], stAll = EXST.get(), st = stAll[ex.id] || (stAll[ex.id] = {});
@@ -372,7 +374,7 @@ node analysis/tests/js_check.js        <span class="cm"># browser vs Python</spa
     main.querySelectorAll(".part").forEach(paint);
     main.firstElementChild.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; const el = b.closest(".part");
       if (b.dataset.f) { main.querySelectorAll("[data-f]").forEach(x => x.classList.toggle("on", x === b)); const f = b.dataset.f; main.querySelectorAll(".part").forEach(pe => { const s = st[pe.dataset.k] || {}, d = s.pick != null || s.shown; pe.hidden = f === "tf" ? pe.dataset.t !== "tf" : f === "w" ? pe.dataset.t !== "w" : f === "todo" ? !!d : false; }); main.querySelectorAll(".exq").forEach(q => q.hidden = ![...q.querySelectorAll(".part")].some(pe => !pe.hidden)); return; }
-      if (b.hasAttribute("data-reset")) { stAll[ex.id] = {}; EXST.set(stAll); exams(id); return; }
+      if (b.hasAttribute("data-reset")) { stAll[ex.id] = {}; EXST.set(stAll); route(); return; }
       if (!el) return; const k = el.dataset.k, p = P[k], s = st[k] || (st[k] = {});
       if (b.dataset.pick != null) s.pick = b.dataset.pick === "1"; else if (b.hasAttribute("data-show")) s.shown = "all"; else if (b.hasAttribute("data-step")) s.shown = Math.min(p.s.length, (typeof s.shown === "number" ? s.shown : 0) + 1);
       save(); paint(el); });
@@ -391,7 +393,7 @@ node analysis/tests/js_check.js        <span class="cm"># browser vs Python</spa
             <p class="sfound"><b>The one sentence to keep</b>${c.keep}</p>
             <div class="chwords">${c.words.map(w => `<div><b>${w[0]}</b><span>${w[1]}</span></div>`).join("")}</div>
             <details class="chcode"><summary><span>See it in Python</span><small>optional · runs in your browser</small></summary><div class="codebox" data-code="${c.sim}" data-lazy="1"></div></details>
-            <div class="chnav"><a class="chip" href="#topics/${c.topic}">Go deeper: Topic ${String(c.topic).padStart(2, "0")}</a>${i < CH.length - 1 ? `<a class="btn solid" href="#" data-ch="${i + 1}">Next: ${CH[i + 1].q} →</a>` : `<a class="btn solid" href="#datasets">You are ready: open a dataset story →</a>`}</div></section>`).join("")}</div></div></div>`;
+            <div class="chnav"><a class="chip" href="#topics/${c.topic}">Go deeper: Topic ${String(c.topic).padStart(2, "0")}</a>${i < CH.length - 1 ? `<a class="btn solid" href="#" data-ch="${i + 1}">Next: ${CH[i + 1].q} →</a>` : `<a class="btn solid" href="#datasets">Explore a dataset story →</a>`}</div></section>`).join("")}</div></div></div>`;
     const go = i => { const t = document.getElementById("ch" + i); if (t) window.scrollTo({ top: t.getBoundingClientRect().top + scrollY - 84, behavior: "smooth" }); };
     main.querySelector(".wrap").addEventListener("click", e => { const a = e.target.closest("[data-ch]"); if (a) { e.preventDefault(); go(+a.dataset.ch); } });
     main.querySelectorAll(".flowmain .simbox").forEach(b => { if (SIMS.mount(b, +b.dataset.sim)) math(b); });
@@ -415,7 +417,7 @@ node analysis/tests/js_check.js        <span class="cm"># browser vs Python</spa
   function about() {
     main.innerHTML = `<div class="wrap"><div class="page-head"><p class="kicker">Who, what, and where the data come from</p><h1>About</h1><p>ASDA Lab is a place to learn statistics by changing things and watching what happens.</p></div>
       <section class="block credits">
-        <div><h3>Learning progress</h3><p>Topic checks, your last lesson and practice results stay in this browser. Use the same browser and device to continue. Private browsing or clearing site data may remove your progress.</p><h3>What this is</h3>
+        <div><h3>Learning progress</h3><p>Your notebook, topic checks, last lesson and practice results stay in this browser. Download your notes and saved formulas from the <a href="#notebook">formula notebook</a>. Use the same browser and device to continue. Private browsing or clearing site data may remove your progress.</p><h3>What this is</h3>
           <p>I built this while taking 413/613 Applied Statistics &amp; Data Science I at Johns Hopkins University in Fall 2026, taught by Prof. Suryanarayana Maddu in the Department of Applied Mathematics and Statistics and the Data Science and AI Institute.</p>
           <p>The Topics section is the place to start: each of the twenty topics has a guide with the basics in plain words, key terms, a real-life example you can change, the formulas read aloud and a check question. Each lab has four parts: the idea in plain words with its formula, a live experiment you control, three missions to try, and one question to check yourself. The labs run in order from a coin toss to logistic regression, and each one links to the next. The Datasets section works through all ten of the course’s final-project datasets with the same methods: each page states a research question and what the data can and cannot establish, lets you chart any variable, runs two or three live analyses that name the topic concepts they use, and ends with interpretation, limitations and a LaTeX report. Each project page also starts with a challenge to predict a key result before you see it, and two pages have live extras: a pad where you draw a digit for ten logistic neurons to read (P08) and a 3-D bunny you can turn (P10). The <a href="#concepts">Concepts</a> page collects every idea with its formula, a plain-words reading and where it is used.</p>
           <h3>How it works</h3>
@@ -446,6 +448,13 @@ node analysis/tests/js_check.js        <span class="cm"># browser vs Python</spa
   }
 
   /* ---------- Router ---------- */
+  // The skip link should keep the current lesson and leave the hash router alone.
+  main.tabIndex=-1;
+  document.querySelector('.skip').addEventListener('click', e=>{
+    e.preventDefault();
+    main.focus({preventScroll:true});
+    window.scrollTo({top:0,behavior:'instant'});
+  });
   if ("scrollRestoration" in history) history.scrollRestoration = "manual";
   const toTop = () => { const h = document.documentElement, b = h.style.scrollBehavior; h.style.scrollBehavior = "auto"; window.scrollTo(0, 0); h.style.scrollBehavior = b; };
   const keepScroll = (v, arg, sub) => (v === "exams" && !!sub) || (!!arg && ((v === "reports") || (v === "concepts") || (v === "topics" && !/^\d+$/.test(arg))));
@@ -453,12 +462,13 @@ node analysis/tests/js_check.js        <span class="cm"># browser vs Python</spa
     if (stopHero) { stopHero(); stopHero = null; } redraw = null;
     Experiments.cleanup();
     document.documentElement.classList.remove("present");
-    const views = { home, start, code: codeSpace, topics: course, labs, datasets, concepts, exams, reports, about }, [view0, arg, sub] = (location.hash.replace(/^#\/?/, "") || "home").split("/"), view = view0 === "course" ? "topics" : view0, v = Object.hasOwn(views,view) ? view : "home";
-    document.querySelectorAll("[data-nav]").forEach(a => a.dataset.nav === v ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
+    const typeset=el=>{math(el);fixHats(el);};
+    const views = { home, practice: mode=>Practice.session(main,mode,typeset), notebook: mode=>Notebook.page(main,mode,typeset), start, code: codeSpace, topics: course, labs, datasets, concepts, exams, reports, about }, [view0, arg, sub] = (location.hash.replace(/^#\/?/, "") || "home").split("/"), view = view0 === "course" ? "topics" : view0, v = Object.hasOwn(views,view) ? view : "home";
+    document.querySelectorAll("[data-nav]").forEach(a => a.dataset.nav === (v==="practice"?"exams":v) ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
     main.classList.remove("pg-in"); void main.offsetWidth; main.classList.add("pg-in");
     FX.accent(); toTop(); views[v](arg, sub); if (window.BACK) main.querySelectorAll("[data-back]").forEach(b => { if (!b.dataset.m) { b.dataset.m = 1; BACK.mount(b, b.dataset.back, { still: !!b.dataset.still, hover: !!b.dataset.hover, t: 6.2, focus: b.dataset.focus ? +b.dataset.focus : undefined }); } }); fixHats(main); FX.page(main); FX.enhance(main); if (!keepScroll(v, arg, sub)) { toTop(); requestAnimationFrame(toTop); }
     Studio.visit(main, v, arg);
-    document.title = ({ home: "ASDA Lab: learn statistics by running it", topics: arg && window.TOPICS && TOPICS[+arg] ? allItems().find(x => x.n === +arg).title : "Topics", labs: (labById[arg] || LABS[0]).title, datasets: (DSETS.find(x => x.id === arg) || { title: "Datasets" }).title, concepts: "Concepts", start: "Statistics from zero", code: "Code space", exams: arg && window.EXAMS && EXAMS.list.find(e => e.id === arg) ? EXAMS.list.find(e => e.id === arg).title : "Exams", reports: "Data stories", about: "About" })[v] + (v === "home" ? "" : " | ASDA Lab");
+    document.title = ({ home: "ASDA Lab: learn statistics by running it", practice:"Practice set", notebook:"Formula notebook", topics: arg && window.TOPICS && TOPICS[+arg] ? allItems().find(x => x.n === +arg).title : "Topics", labs: (labById[arg] || LABS[0]).title, datasets: (DSETS.find(x => x.id === arg) || { title: "Datasets" }).title, concepts: "Concepts", start: "Statistics from zero", code: "Code space", exams: arg && window.EXAMS && EXAMS.list.find(e => e.id === arg) ? EXAMS.list.find(e => e.id === arg).title : "Practice", reports: "Data stories", about: "About" })[v] + (v === "home" ? "" : " | ASDA Lab");
   }
   let rt; window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => redraw && redraw(), 150); });
   window.addEventListener("hashchange", route);

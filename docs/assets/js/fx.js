@@ -58,11 +58,28 @@
   window.addEventListener("scroll", () => top.classList.toggle("show", window.scrollY > 900), { passive: true });
 
   /* ---------- sticky "on this page" bar with the current section highlighted ---------- */
-  let spy = null;
-  function sticky(root) { if (root.id !== "main") return; if (spy) { spy.disconnect(); spy = null; } const bar = root.querySelector(".jump"); if (!bar) return; bar.classList.add("sticky"); const ph = bar.closest(".page-head"); if (ph) ph.after(bar);
+  let spy = null, watchScroll;
+  function sticky(root) { if (root.id !== "main") return; if (spy) { spy.disconnect(); spy = null; } if(watchScroll) window.removeEventListener("scroll",watchScroll); const bar = root.querySelector(".jump"); if (!bar) return; bar.classList.add("sticky"); const ph = bar.closest(".page-head"); if (ph) ph.after(bar);
     const links = [...bar.querySelectorAll("a[data-j]")], targets = links.map(a => document.getElementById(a.dataset.j)).filter(Boolean); if (!targets.length || !("IntersectionObserver" in window)) return;
-    const vis = new Map(); spy = new IntersectionObserver(es => { es.forEach(e => vis.set(e.target.id, e.isIntersecting)); let cur = null; for (const t of targets) { if (t.getBoundingClientRect().top < innerHeight * 0.35) cur = t.id; } links.forEach(a => a.classList.toggle("cur", a.dataset.j === cur)); bar.classList.toggle("stuck", window.scrollY > 200); }, { rootMargin: "0px 0px -60% 0px", threshold: [0, 1] });
-    targets.forEach(t => spy.observe(t)); window.addEventListener("scroll", () => { if (!document.body.contains(bar)) return; let cur = null; for (const t of targets) if (t.getBoundingClientRect().top < innerHeight * 0.35) cur = t.id; links.forEach(a => a.classList.toggle("cur", a.dataset.j === cur)); bar.classList.toggle("stuck", bar.getBoundingClientRect().top <= 64); }, { passive: true }); }
+    let active;
+    watchScroll=()=>{
+      let cur;
+      for(const t of targets)if(t.getBoundingClientRect().top<Math.max(155,innerHeight*.35))cur=t.id;
+      if(active!==cur){
+        active=cur;
+        links.forEach(a=>{
+          const on=a.dataset.j===cur;a.classList.toggle("cur",on);
+          if(on){
+            a.setAttribute("aria-current","location");
+            if(bar.scrollWidth>bar.clientWidth)bar.scrollTo({left:a.offsetLeft-(bar.clientWidth-a.offsetWidth)/2,behavior:reduce?"instant":"smooth"});
+          }else a.removeAttribute("aria-current");
+        });
+      }
+      bar.classList.toggle("stuck",bar.getBoundingClientRect().top<=parseFloat(getComputedStyle(bar).top)+1);
+    };
+    spy=new IntersectionObserver(watchScroll); targets.forEach(t=>spy.observe(t));
+    window.addEventListener("scroll",watchScroll,{passive:true}); watchScroll();
+  }
 
   /* ---------- site search (press / or Ctrl+K) ---------- */
   let index = null; const sk = document.createElement("div"); sk.className = "sk"; sk.setAttribute("role", "dialog"); sk.setAttribute("aria-label", "Search the site");
@@ -76,7 +93,7 @@
     try { (window.REPORTS ? window.REPORTS() : []).forEach(r => I.push({ k: "Story", t: r.title, d: strip(r.q), h: "#reports/" + r.id, x: "" })); } catch (e) { }
     (window.EXAMS ? EXAMS.list : []).forEach(e => { I.push({ k: "Exam", t: e.title, d: e.sub, h: "#exams/" + e.id, x: e.blurb }); e.questions.forEach(q => I.push({ k: e.title.replace("Practice Sheet", "Sheet") + " Q" + q.n, t: q.title, d: e.title + " · exam practice on Topic " + q.topic, h: `#exams/${e.id}/q${q.n}`, x: "exam practice question " + q.parts.map(p => strip(p.q)).join(" ") })); });
     if (window.EXAMKIT) { I.push({ k: "Exam guide", t: "Reading plots and tables", d: "How to read each plot and table type and what to write", h: "#exams/reading", x: "graph figure interpret sketch table" }); EXAMKIT.plots.forEach(p => I.push({ k: "Plot", t: p.title, d: "How to read it · exam guide", h: "#exams/reading/r-" + p.id, x: strip(p.read) })); EXAMKIT.tables.forEach(p => I.push({ k: "Table", t: p.title, d: "How to read it · exam guide", h: "#exams/reading/r-" + p.id, x: strip(p.read) })); }
-    [["Start here: statistics from zero", "#start"], ["Code space (Python)", "#code"], ["Exams", "#exams"], ["Topics", "#topics"], ["Labs", "#labs"], ["Datasets", "#datasets"], ["Concepts", "#concepts"], ["Data stories", "#reports"], ["About and sources", "#about"]].forEach(p => I.push({ k: "Page", t: p[0], d: "", h: p[1], x: "" }));
+    [["Start here: statistics from zero", "#start"], ["Code space (Python)", "#code"], ["Practice sheets & mock final", "#exams"], ["Formula notebook", "#notebook"], ["Daily practice", "#practice/daily"], ["Review mistakes", "#practice/review"], ["Topics", "#topics"], ["Labs", "#labs"], ["Datasets", "#datasets"], ["Concepts", "#concepts"], ["Data stories", "#reports"], ["About and sources", "#about"]].forEach(p => I.push({ k: "Page", t: p[0], d: "", h: p[1], x: "" }));
     I.forEach(o => { o.s = (o.t + " " + o.d + " " + o.x + " " + o.k).toLowerCase(); o.tl = o.t.toLowerCase(); }); return I; }
   function search(q) { q = q.trim().toLowerCase(); const words = q.split(/\s+/).filter(Boolean);
     hits = !words.length ? index.filter(o => o.k.startsWith("Topic") || o.k === "Page").slice(0, 12) : index.map(o => { if (!words.every(w => o.s.includes(w))) return null; let sc = 0; words.forEach(w => { if (o.tl.startsWith(w)) sc += 6; else if (o.tl.includes(w)) sc += 4; else sc += 1; }); if (o.k.startsWith("Topic")) sc += 0.5; return { o, sc }; }).filter(Boolean).sort((a, b) => b.sc - a.sc).slice(0, 14).map(z => z.o);

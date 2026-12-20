@@ -13,6 +13,73 @@ class Handler(SimpleHTTPRequestHandler):
         pass
 
 
+def check_study(page, url):
+    page.goto(url + "#home")
+    page.click(".bench-tabs button:nth-child(2)")
+    page.click(".slope-line button")
+    assert "0.759" in page.inner_text(".demo-1 .measure")
+    page.click(".bench-tabs button:nth-child(3)")
+    page.click('[data-rate="10"]')
+    assert "50.0%" in page.inner_text(".demo-2 .hint")
+    page.click(".bench-tabs button:nth-child(2)")
+    assert "49.69" in page.inner_text(".slope-line output")
+    page.click(".bench-tabs button:nth-child(1)")
+    page.click('[data-size="30"]')
+    assert "0.53" in page.inner_text("#reading")
+
+    # A lesson bookmark and free text should survive a reload without HTML evaluation.
+    page.goto(url + "#topics/12/maths")
+    page.click('[data-mark="12-2"]')
+    page.click(".note-entry summary")
+    note = "RSS is a sum of squares. <b>Keep this literal</b>"
+    page.fill(".note-entry textarea", note)
+    page.click(".notes-row a")
+    page.wait_for_selector(".book-items .fcard")
+    assert page.locator(".book-items .fcard").count() == 53
+    assert page.locator(".katex-error").count() == 0
+    page.fill(".book-filters input", "Bayes' rule")
+    assert page.locator(".fcard:visible").count() == 1
+    page.click('[data-mode="saved"]')
+    page.wait_for_selector('[data-mode="saved"][aria-current]')
+    assert page.locator(".fcard:visible").count() == 1
+    assert "Residual sum of squares" in page.inner_text(".fcard:visible")
+    page.click('[data-mode="notes"]')
+    page.wait_for_selector(".note-entry textarea:visible")
+    page.reload()
+    assert page.input_value(".note-entry textarea:visible") == note
+    with page.expect_download() as dl:
+        page.click("[data-download]")
+    data = Path(dl.value.path()).read_text()
+    assert note in data and "Residual sum of squares" in data and "Log odds" not in data
+
+    # Daily, review and topic sets remember the chosen response, even if we leave mid-round.
+    page.goto(url + "#exams")
+    page.click('.practice-head a[href="#practice/daily"]')
+    page.click('[data-answer="1"]')
+    page.wait_for_selector(".reason.incorrect")
+    page.reload()
+    page.wait_for_selector(".reason.incorrect")
+    page.click("[data-next]")
+    for _ in range(2):
+        page.click('[data-answer="0"]')
+        page.wait_for_selector(".reason.correct")
+        page.click("[data-next]")
+    assert "2 of 3 correct" in page.inner_text(".round-box h1")
+    page.click('.round-box a[href="#practice/review"]')
+    page.click('[data-answer="0"]')
+    page.click("[data-next]")
+    assert "1 of 1 correct" in page.inner_text(".round-box h1")
+    page.click('.round-box a[href="#exams"]')
+    assert "3/60" in page.inner_text(".practice-map")
+    page.select_option(".quick-links select", "t12")
+    page.wait_for_selector(".choices")
+    assert "salary" in page.inner_text(".round-box h1")
+    page.goto(url + "#practice/mixed")
+    page.wait_for_selector(".round-progress i:nth-child(5)")
+    assert page.evaluate("new Set(Studio.progress.rounds.mixed.keys).size") == 5
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+
+
 def check(browser, url, width):
     errors = []
     page = browser.new_page(viewport={"width": width, "height": 840}, reduced_motion="reduce")
@@ -20,6 +87,7 @@ def check(browser, url, width):
     # Test the course independently from the shared assistant and external services.
     page.route("https://**", lambda route: route.abort())
     page.set_default_timeout(10000)
+    check_study(page, url)
     page.goto(url)
     page.click('[data-size="30"]')
     assert "0.53" in page.inner_text("#reading")
@@ -58,6 +126,12 @@ def check(browser, url, width):
     page.wait_for_selector(".compare b")
     page.click(".expand")
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    answer = page.evaluate("LEARN.binomial.quiz.answer")
+    page.click(f'.quiz [data-i="{(answer + 1) % 3}"]')
+    page.click(".quiz .retry")
+    page.click(f'.quiz [data-i="{answer}"]')
+    page.goto(url + "#exams")
+    assert "1/15" in page.inner_text(".practice-map")
     page.goto(url + "#start")
     page.click('#ch0 [data-b="2"]')
     page.wait_for_function("document.querySelector('#ch0 .readout b').innerText==='1,000'")
