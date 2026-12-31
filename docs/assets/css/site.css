@@ -90,7 +90,7 @@ a.chip:hover { background: var(--ink); color: var(--paper); border-color: var(--
 
 /* labs */
 .labs { display: grid; grid-template-columns: 270px minmax(0, 1fr); gap: clamp(24px, 4vw, 56px); padding: 110px var(--pad) 90px; max-width: 1560px; margin: 0 auto; align-items: start; }
-.labnav { position: sticky; top: 96px; max-height: calc(100vh - 110px); overflow-y: auto; scrollbar-width: thin; }
+.labnav { position: sticky; top: 96px; max-height: calc(100vh - 110px); max-height:calc(100svh - 110px); overflow-y: auto; scrollbar-width: thin; }
 .labnav h4 { color: var(--dim); font-size: .72rem; letter-spacing: .2em; margin: 22px 0 6px; } .labnav h4:first-child { margin-top: 0; }
 .labnav a { display: grid; grid-template-columns: 30px 1fr; gap: 6px; padding: 9px 0 9px 12px; text-decoration: none; color: var(--soft); font-size: .93rem; line-height: 1.3; border-left: 2px solid var(--line); }
 .labnav a i { font-style: normal; color: var(--dim); font-size: .78rem; letter-spacing: .08em; padding-top: 1px; }
@@ -257,7 +257,7 @@ details.concept summary::-webkit-details-marker { display: none; }
 details.concept summary::after { content: "+"; position: absolute; right: 0; } details.concept { position: relative; }
 details.concept[open] summary { border-bottom: 1px solid var(--line); }
 details.concept .why { color: var(--soft); font-size: .95rem; }
-.lec { display: inline-block; font-size: .7rem; font-weight: 700; letter-spacing: .12em; padding: 3px 8px; border: 1px solid var(--blue); color: #9b1c31; white-space: nowrap; }
+.lec { display: inline-block; font-size: .72rem; font-weight: 700; letter-spacing: .12em; padding: 3px 8px; border: 1px solid var(--blue); color: #9b1c31; white-space: nowrap; }
 details.concept .cbody { padding: 6px 18px 16px; } details.concept .cbody p { color: var(--soft); margin: 8px 0; }
 .notice p b { color: var(--ink); }
 .igrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); }
